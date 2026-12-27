@@ -1,0 +1,2766 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MAWASHI — إدارة المواشي والاشتراكات</title>
+<meta name="theme-color" content="#0c2136">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230c2136'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23e0bd6b' font-family='sans-serif' font-weight='bold'>M</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MAWASHI">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="MAWASHI">
+<meta name="description" content="نظام إدارة المواشي والاشتراكات: عملاء، اشتراكات، مواشي، صكوك، مصروفات وخزائن، بصلاحيات دقيقة وسجل نشاط.">
+<style>
+/* ===== نظام إدارة المواشي والاشتراكات — design system ===== */
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+
+:root{
+  --navy:#0c2136; --navy-2:#123150; --navy-3:#1b4269;
+  --gold:#c8a24a; --gold-2:#e0bd6b; --gold-soft:#f3e8cd;
+  --cream:#f7f3ea; --paper:#ffffff; --line:#e6dfd0; --line-2:#efe9dc;
+  --ink:#132435; --ink-2:#4b5a6b; --ink-3:#7d8a99;
+  --ok:#1f7a54; --ok-bg:#e6f4ee; --warn:#a8761b; --warn-bg:#fbf1dc;
+  --bad:#a63a2f; --bad-bg:#fbe9e6; --info:#1f5f8b; --info-bg:#e6eff6;
+  --r:16px; --r-sm:10px; --sh:0 1px 2px rgba(12,33,54,.06),0 8px 24px -18px rgba(12,33,54,.45);
+  --sh-lg:0 24px 60px -30px rgba(12,33,54,.55);
+  --side:268px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
+  background:var(--cream); color:var(--ink); font-size:15px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,.brand,.kpi-num,.card-title{font-family:'Alexandria','IBM Plex Sans Arabic',sans-serif}
+a{color:var(--navy-3)}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+::selection{background:var(--gold-soft)}
+.hidden{display:none !important}
+
+/* ---------- login ---------- */
+.login-wrap{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;background:var(--navy)}
+.login-art{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:48px 56px;color:#fff}
+.login-art:before{content:"";position:absolute;inset:-20% -10% auto auto;width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,rgba(200,162,74,.32),transparent 62%)}
+.login-art:after{content:"";position:absolute;inset:auto auto -30% -20%;width:560px;height:560px;border-radius:50%;
+  background:radial-gradient(circle at 60% 40%,rgba(27,66,105,.9),transparent 65%)}
+.login-art .mark{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+.login-art .mark small{letter-spacing:.02em}
+.login-art h1{font-size:34px;line-height:1.35;margin:0;position:relative;z-index:2;max-width:15ch}
+.login-art p{color:#c9d6e3;position:relative;z-index:2;max-width:38ch}
+.login-art ul{position:relative;z-index:2;list-style:none;padding:0;margin:0;display:grid;gap:10px;color:#dbe6ef}
+.login-art li{display:flex;gap:10px;align-items:flex-start}
+.login-art li b{color:var(--gold-2);font-weight:600}
+.login-panel{background:var(--paper);display:flex;align-items:center;justify-content:center;padding:32px}
+.login-card{width:100%;max-width:380px}
+.login-card h2{margin:0 0 6px;font-size:24px}
+.login-card .sub{color:var(--ink-3);margin:0 0 24px;font-size:14px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.input,select.input,textarea.input{
+  width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;color:var(--ink);
+  outline:none;transition:border-color .15s,box-shadow .15s}
+.input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,162,74,.18)}
+.input:disabled{background:#f6f4ef;color:var(--ink-3)}
+textarea.input{min-height:84px;resize:vertical}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:var(--r-sm);
+  border:1px solid transparent;background:var(--navy);color:#fff;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--navy-2)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.gold{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#2a1f06}
+.btn.gold:hover{filter:brightness(1.03)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink-2)}
+.btn.ghost:hover{background:#f6f4ef;color:var(--ink)}
+.btn.danger{background:var(--bad-bg);color:var(--bad);border-color:#f0d2cc}
+.btn.danger:hover{background:#f6dcd6}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:8px}
+.btn.block{width:100%}
+.btn.icon{padding:7px 9px;background:transparent;border-color:transparent;color:var(--ink-3)}
+.btn.icon:hover{background:#f2efe7;color:var(--ink)}
+
+/* ---------- shell ---------- */
+.shell{min-height:100vh;display:grid;grid-template-columns:var(--side) 1fr}
+.sidebar{background:linear-gradient(180deg,var(--navy),#0a1b2c);color:#cfdae6;padding:18px 14px;display:flex;flex-direction:column;gap:6px;
+  position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:#22405f;border-radius:6px}
+.brand{display:flex;align-items:center;gap:11px;padding:8px 10px 18px;color:#fff}
+.brand .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,var(--gold-2),#a9832f);
+  display:grid;place-items:center;color:#221a05;font-weight:700;font-family:'Alexandria';font-size:17px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.brand small{display:block;color:#8fa4b8;font-size:11px;font-weight:400;margin-top:2px}
+.wordmark{font-family:'Alexandria',sans-serif;font-weight:700;font-size:16px;letter-spacing:.16em;line-height:1.2}
+.nav-group{margin:10px 0 2px;padding:0 12px;font-size:11px;letter-spacing:.4px;color:#6f869b;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:11px;color:#cfdae6;cursor:pointer;font-size:14px;
+  border:1px solid transparent;text-decoration:none;transition:.14s}
+.nav-item:hover{background:#17324e;color:#fff}
+.nav-item.active{background:linear-gradient(90deg,rgba(200,162,74,.18),rgba(200,162,74,.05));border-color:rgba(200,162,74,.35);color:#fff}
+.nav-item .ic{width:20px;text-align:center;opacity:.9}
+.nav-item .badge{margin-inline-start:auto;background:#1f4265;color:#cfe0ee;border-radius:20px;padding:1px 8px;font-size:11px}
+.sidebar .foot{margin-top:auto;padding:12px 10px;border-top:1px solid #1b3550;color:#7d92a6;font-size:12px}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(247,243,234,.86);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:12px 26px;display:flex;align-items:center;gap:14px}
+.topbar h1{margin:0;font-size:20px;font-weight:600}
+.topbar .crumb{color:var(--ink-3);font-size:13px}
+.topbar .spacer{flex:1}
+.user-chip{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:40px;padding:5px 12px 5px 6px;cursor:pointer}
+.user-chip .av{width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--gold-2);display:grid;place-items:center;font-size:13px;font-weight:700}
+.user-chip small{display:block;color:var(--ink-3);font-size:11px;line-height:1.1}
+.menu-btn{display:none}
+.content{padding:24px 26px 60px;max-width:1480px;width:100%}
+
+/* ---------- cards & grid ---------- */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px}
+.card.pad0{padding:0;overflow:hidden}
+.card-title{font-size:15px;font-weight:600;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.card-title .more{margin-inline-start:auto;font-size:13px;font-weight:500;color:var(--navy-3);cursor:pointer}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{position:relative;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
+.kpi .lbl{color:var(--ink-3);font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.kpi .kpi-num{font-size:25px;font-weight:700;letter-spacing:-.3px;direction:ltr;text-align:right;unicode-bidi:plaintext}
+.kpi .kpi-num small{font-size:13px;font-weight:500;color:var(--ink-3)}
+.kpi .sub{font-size:12px;color:var(--ink-3);margin-top:4px}
+.kpi.accent{background:linear-gradient(150deg,var(--navy),var(--navy-2));border-color:var(--navy-2);color:#fff}
+.kpi.accent .lbl,.kpi.accent .sub{color:#a9bccd}
+.kpi.accent .kpi-num{color:var(--gold-2)}
+.kpi.gold{background:linear-gradient(150deg,#fdf8ec,#f7edd6);border-color:#ecdcb6}
+.kpi .spark{position:absolute;inset:auto 0 0 0;height:3px;background:linear-gradient(90deg,var(--gold),transparent)}
+
+/* ---------- toolbar & table ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:14px}
+.toolbar .search{position:relative;flex:1;min-width:200px;max-width:340px}
+.toolbar .search .input{padding-inline-start:34px}
+.toolbar .search:after{content:"⌕";position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--ink-3);font-size:17px}
+.toolbar select.input{width:auto;min-width:120px}
+.toolbar .sep{flex:1}
+.tbl-wrap{overflow:auto;border-radius:var(--r);border:1px solid var(--line);background:var(--paper);box-shadow:var(--sh)}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+table.tbl thead th{position:sticky;top:0;background:#faf7f0;color:var(--ink-2);font-weight:600;font-size:12.5px;
+  text-align:right;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:2}
+table.tbl thead th.sortable{cursor:pointer;user-select:none}
+table.tbl thead th.sortable:hover{color:var(--navy)}
+table.tbl tbody td{padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+table.tbl tbody tr:hover{background:#fdfbf6}
+table.tbl tbody tr:last-child td{border-bottom:none}
+table.tbl .num{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.tbl .actions{display:flex;gap:4px;justify-content:flex-start}
+.empty{padding:44px 20px;text-align:center;color:var(--ink-3)}
+.empty .big{font-size:34px;margin-bottom:8px;opacity:.5}
+.pager{display:flex;align-items:center;gap:8px;justify-content:center;padding:12px;color:var(--ink-3);font-size:13px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.tag.info{background:var(--info-bg);color:var(--info)}
+.tag.mute{background:#f0ede5;color:var(--ink-3)}
+.tag.gold{background:var(--gold-soft);color:#7a5c14}
+.link{color:var(--navy-3);cursor:pointer;text-decoration:none;font-weight:600}
+.link:hover{text-decoration:underline}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px;padding-bottom:2px}
+.tab{padding:8px 14px;border-radius:10px 10px 0 0;cursor:pointer;color:var(--ink-2);font-weight:600;font-size:13.5px;border-bottom:2px solid transparent}
+.tab:hover{background:#f6f2e8}
+.tab.active{color:var(--navy);border-bottom-color:var(--gold);background:#fff}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(9,24,39,.5);backdrop-filter:blur(2px);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.modal{background:#fff;border-radius:18px;box-shadow:var(--sh-lg);width:100%;max-width:640px;animation:pop .16s ease-out}
+.modal.wide{max-width:900px}
+@keyframes pop{from{transform:translateY(8px) scale(.99);opacity:.6}to{transform:none;opacity:1}}
+.modal-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-head h3{margin:0;font-size:17px}
+.modal-head .x{margin-inline-start:auto;cursor:pointer;color:var(--ink-3);font-size:22px;line-height:1;padding:2px 6px;border-radius:8px}
+.modal-head .x:hover{background:#f2efe7}
+.modal-body{padding:20px;max-height:70vh;overflow-y:auto}
+.modal-foot{display:flex;gap:9px;justify-content:flex-start;padding:14px 20px;border-top:1px solid var(--line);background:#fcfaf5;border-radius:0 0 18px 18px}
+.modal-foot .sep{flex:1}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.hint{font-size:12px;color:var(--ink-3);margin-top:4px}
+.err{color:var(--bad);font-size:13px;margin-top:6px}
+
+/* ---------- toast ---------- */
+.toasts{position:fixed;inset:16px 16px auto auto;z-index:300;display:flex;flex-direction:column;gap:8px;max-width:360px}
+.toast{background:#fff;border:1px solid var(--line);border-inline-start:4px solid var(--ok);border-radius:12px;padding:11px 14px;box-shadow:var(--sh-lg);font-size:13.5px;animation:slide .2s}
+.toast.err{border-inline-start-color:var(--bad)}
+.toast.info{border-inline-start-color:var(--navy-3)}
+@keyframes slide{from{transform:translateX(-12px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- statement / print ---------- */
+.doc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px;box-shadow:var(--sh)}
+.doc-head{display:flex;align-items:flex-start;gap:16px;border-bottom:2px solid var(--navy);padding-bottom:14px;margin-bottom:18px}
+.doc-head .logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(160deg,var(--gold-2),#a9832f);display:grid;place-items:center;font-family:'Alexandria';font-weight:700;color:#221a05;font-size:20px}
+.doc-head h2{margin:0;font-size:20px}
+.doc-head .meta{margin-inline-start:auto;text-align:left;font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.doc table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
+.doc table th,.doc table td{border:1px solid var(--line);padding:8px 10px;text-align:right}
+.doc table th{background:#f7f3ea;font-weight:600}
+.doc .totals{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.doc .totals div{background:#faf7f0;border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-width:150px}
+.doc .totals b{display:block;font-size:17px;direction:ltr;text-align:right}
+.doc .sign{margin-top:38px;display:flex;justify-content:space-between;color:var(--ink-3);font-size:12.5px}
+.doc .sign div{border-top:1px dashed var(--line);padding-top:6px;width:180px;text-align:center}
+
+@media print{
+  body{background:#fff}
+  .sidebar,.topbar,.toolbar,.no-print,.toasts{display:none !important}
+  .shell{display:block}
+  .content{padding:0;max-width:none}
+  .doc{border:none;box-shadow:none;padding:0}
+  table.tbl{min-width:0}
+  @page{size:A4;margin:12mm}
+}
+
+/* ---------- misc ---------- */
+.bar-chart{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bar-col .bar{width:100%;max-width:46px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--navy-3),var(--navy));transition:height .4s}
+.bar-col .bar.gold{background:linear-gradient(180deg,var(--gold-2),var(--gold))}
+.bar-col span{font-size:11px;color:var(--ink-3);white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-inline-end:5px}
+.progress{height:8px;background:#eee8db;border-radius:20px;overflow:hidden}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--ok));border-radius:20px}
+.list-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:13.5px}
+.list-row:last-child{border-bottom:none}
+.list-row .av{width:30px;height:30px;border-radius:9px;background:#f1ece0;color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:12px}
+.list-row .end{margin-inline-start:auto;text-align:left;color:var(--ink-2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13.5px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;font-weight:600}
+.check{display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:13.5px}
+.check input{width:16px;height:16px;accent-color:var(--gold)}
+.matrix td,.matrix th{text-align:center;padding:7px 6px;font-size:12.5px}
+.matrix td:first-child,.matrix th:first-child{text-align:right;font-weight:600}
+.matrix input{width:16px;height:16px;accent-color:var(--gold)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#f6f2e8;border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:12.5px;color:var(--ink-2)}
+.divider{height:1px;background:var(--line);margin:16px 0}
+.muted{color:var(--ink-3)}
+.small{font-size:12.5px}
+.right{text-align:left}
+.nowrap{white-space:nowrap}
+@media (max-width:1100px){ .g4{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:820px){
+  :root{--side:0px}
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:0;bottom:0;right:0;width:280px;transform:translateX(105%);transition:transform .22s ease;z-index:90;height:100vh}
+  .sidebar.open{transform:none;box-shadow:-18px 0 40px rgba(9,24,39,.35)}
+  .kpi .kpi-num{font-size:21px}
+  .toolbar .search{max-width:none}
+  .menu-btn{display:inline-flex}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .content{padding:16px 14px 60px}
+  .topbar{padding:10px 14px}
+  .topbar h1{font-size:16px;line-height:1.35}
+  .topbar .crumb{font-size:11px}
+  .topbar{gap:8px}
+  #print-btn{display:none}
+  #logout-btn{display:none}
+  .user-chip{padding:3px 5px;gap:0}
+  .user-chip > div:last-child{display:none}
+  .user-chip .av{width:30px;height:30px}
+  .form-grid{grid-template-columns:1fr}
+  .login-wrap{grid-template-columns:1fr}
+  .login-art{display:none}
+  .modal-body{max-height:78vh}
+}
+
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+</head>
+<body>
+
+<!-- ============ login ============ -->
+<div id="login" class="login-wrap">
+  <div class="login-art">
+    <div class="mark">
+      <div class="brand"><div class="logo">M</div><div><div class="wordmark" style="font-size:20px">MAWASHI</div><small>إدارة المواشي والاشتراكات</small></div></div>
+    </div>
+    <div>
+      <h1>كل رأس، وكل نصيب، وكل جنيه في مكانه.</h1>
+      <p>نظام واحد يجمع العملاء والاشتراكات والمواشي والصكوك والمصروفات والخزائن، بصلاحيات دقيقة وسجل نشاط لا يُمسح.</p>
+    </div>
+    <ul>
+      <li><b>•</b><span>اشتراكات بالسبع والربع والسدس والنصف، وحساب المتبقي لكل عميل لحظة بلحظة.</span></li>
+      <li><b>•</b><span>كشف حساب ورسالة واتساب جاهزة، وأنت من يضغط إرسال.</span></li>
+      <li><b>•</b><span>صلاحيات لكل إدارة، وسجل يوضح من عدّل وماذا كان قبل وبعد.</span></li>
+    </ul>
+  </div>
+  <div class="login-panel">
+    <div class="login-card">
+      <h2>تسجيل الدخول</h2>
+      <p class="sub">بالبريد الإلكتروني وكلمة المرور — الحسابات تُنشأ من مدير النظام فقط</p>
+      <form id="login-form" autocomplete="on">
+        <div class="field"><label for="login-email">البريد الإلكتروني</label>
+          <input class="input" id="login-email" type="email" required autocomplete="username" dir="ltr"></div>
+        <div class="field"><label for="login-pass">كلمة المرور</label>
+          <input class="input" id="login-pass" type="password" required autocomplete="current-password" dir="ltr"></div>
+        <div id="login-err" class="err hidden"></div>
+        <button class="btn gold block" type="submit" id="login-btn">دخول</button>
+      </form>
+      <div class="divider"></div>
+      <p class="hint" id="login-hint"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ app ============ -->
+<div id="app" class="shell hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="logo">M</div><div><div class="wordmark" id="brand-name">MAWASHI</div><small id="brand-sub">إدارة المواشي والاشتراكات</small></div></div>
+    <nav id="nav"></nav>
+    <div class="foot"><span id="side-user">—</span><br><span id="side-role" class="small"></span></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn icon menu-btn" id="menu-btn" title="القائمة">☰</button>
+      <div><h1 id="page-title">لوحة التحكم</h1><div class="crumb" id="page-crumb"></div></div>
+      <div class="spacer"></div>
+      <button class="btn icon" id="print-btn" title="طباعة"></button>
+      <div class="user-chip" id="user-chip"><div class="av" id="user-av">م</div>
+        <div><div style="font-size:13px;font-weight:600" id="user-name">—</div><small id="user-role">—</small></div></div>
+      <button class="btn ghost sm" id="logout-btn">خروج</button>
+    </header>
+    <div class="content" id="view"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div id="modal-root"></div>
+
+<script>
+/* إعدادات الاتصال — مشروع فلوسي على Supabase (بيانات هذا التطبيق معزولة ببادئة mw_) */
+window.APP_CONFIG = {
+  supabaseUrl: "https://osziyhljwgpyqujbsgar.supabase.co",
+  supabaseAnonKey: "sb_publishable_rMGU33CLWqNkwmhN_MmK2A_aTyLKxE3",
+  orgName: "",            // اسم المؤسسة (يظهر في الشاشة والتقارير)
+  version: "1.0.0"
+};
+/* ============================================================
+   core.js — الحالة، قاعدة البيانات، الصلاحيات، أدوات الواجهة
+   ============================================================ */
+const TABLES = ['species','animal_types','categories','groups','share_systems','invoice_types',
+  'expense_types','payment_methods','suppliers','partners','keepers','treasuries','customers',
+  'animals','subscriptions','invoices','expenses','transfers','profiles','roles','role_permissions',
+  'user_permissions','audit_log','modules','app_settings','credentials'];
+
+const BRAND = 'MAWASHI';
+const TAGLINE = 'إدارة المواشي والاشتراكات';
+// الأسماء الفعلية في قاعدة البيانات (مشروع فلوسي المشترك) — كل جدول ببادئة mw_
+const PHYS = t => 'mw_' + t;
+
+const S = {
+  mode: 'local',            // local | cloud
+  user: null,               // { id, email }
+  profile: null,            // { id, full_name, role_id, is_owner, status }
+  perms: {},                // "module:action" -> bool
+  roles: [], modules: [],
+  db: {},                   // table -> rows[]
+  settings: {},
+  route: 'dashboard',
+  query: {},                // per-page ui state
+  ready: false
+};
+
+/* ---------- أدوات عامة ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2) + Date.now());
+const num = v => { const n = parseFloat(String(v ?? '').replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : 0; };
+const money = n => num(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const int = n => num(n).toLocaleString('en-US');
+const CUR = () => (S.settings.org?.currency || 'ج.م');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const fmtDate = d => { if (!d) return '—'; const x = new Date(d); if (isNaN(x)) return String(d);
+  return `${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${x.getFullYear()}`; };
+const fmtDateTime = d => { if (!d) return '—'; const x = new Date(d); if (isNaN(x)) return String(d);
+  return `${fmtDate(x)} ${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}`; };
+const byId = (t, id) => (S.db[t] || []).find(r => r.id === id);
+const nameOf = (t, id, field = 'name') => { const r = byId(t, id); return r ? (r[field] || r.name || '—') : '—'; };
+const activeOf = t => (S.db[t] || []).filter(r => r.active !== false);
+const debounce = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const sortBy = (arr, k, dir = 1) => arr.slice().sort((a, b) => {
+  const x = a[k], y = b[k];
+  if (x == null) return 1; if (y == null) return -1;
+  return (typeof x === 'number' && typeof y === 'number') ? (x - y) * dir : String(x).localeCompare(String(y), 'ar') * dir;
+});
+
+
+/* ---------- أيقونات SVG ---------- */
+const ICONS = {
+  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/>',
+  receipt: '<path d="M4 2h16v20l-3-2-2 2-3-2-3 2-2-2-3 2z"/><path d="M8 7h8M8 11h8M8 15h5"/>',
+  wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+  vault: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8V6M12 18v-2.8"/>',
+  tag: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.4"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  truck: '<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
+  chart: '<path d="M18 20V10M12 20V4M6 20v-6"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  settings: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  message: '<path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/>',
+  printer: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  pause: '<rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/>',
+  play: '<path d="M7 4l12 8-12 8z"/>',
+  refresh: '<path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10"/><path d="M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  transfer: '<path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12L21 2M17 6l3 3M15 8l2 2"/>',
+  eye: '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'
+};
+function icon(name, size = 18) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;flex:none">${ICONS[name] || ''}</svg>`;
+}
+
+
+/* ---------- الهوية (ألوان + شعار) ---------- */
+function hexToRgb(h) {
+  const m = String(h || '').replace('#','').match(/^([0-9a-f]{6})$/i);
+  if (!m) return [12,33,54];
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mix(hex, target, amount) {           // amount 0..1 نحو target
+  const a = hexToRgb(hex), b = hexToRgb(target);
+  const c = a.map((v, i) => Math.round(v + (b[i] - v) * amount));
+  return '#' + c.map(v => v.toString(16).padStart(2,'0')).join('');
+}
+function brandColors() {
+  const b = (S.settings && S.settings.brand) || {};
+  return { primary: b.primary || '#0c2136', accent: b.accent || '#c8a24a', logo: b.logo || '' };
+}
+function applyTheme() {
+  const c = brandColors();
+  const r = document.documentElement.style;
+  r.setProperty('--navy', c.primary);
+  r.setProperty('--navy-2', mix(c.primary, '#ffffff', 0.14));
+  r.setProperty('--navy-3', mix(c.primary, '#ffffff', 0.26));
+  r.setProperty('--gold', c.accent);
+  r.setProperty('--gold-2', mix(c.accent, '#ffffff', 0.22));
+  r.setProperty('--gold-soft', mix(c.accent, '#ffffff', 0.82));
+  // الشعار: الشريط الجانبي وشاشة الدخول
+  $$('.logo').forEach(el => {
+    if (c.logo) el.innerHTML = `<img src="${c.logo}" alt="الشعار" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff">`;
+    else el.innerHTML = 'M';
+  });
+  // أيقونة المتصفح
+  const icon = document.querySelector('link[rel="icon"]');
+  if (icon) {
+    icon.href = c.logo || "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230c2136'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23e0bd6b' font-family='sans-serif' font-weight='bold'>M</text></svg>";
+  }
+}
+function logoHTML(size) {
+  const c = brandColors();
+  if (c.logo) return `<img src="${c.logo}" alt="الشعار" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff">`;
+  return 'M';
+}
+async function shrinkImage(file, maxPx = 256, quality = 0.9) {
+  return new Promise((resolve, reject) => {
+    if (!/^image\//.test(file.type)) return reject(new Error('الملف ليس صورة (استخدم PNG أو JPG)'));
+    if (file.size > 3 * 1024 * 1024) return reject(new Error('حجم الصورة أكبر من ٣ ميجا — استخدم صورة أصغر'));
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve(cv.toDataURL('image/png'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('تعذر قراءة الصورة')); };
+    img.src = url;
+  });
+}
+
+/* ---------- صلاحيات ---------- */
+function can(module, action) {
+  if (!S.profile) return false;
+  if (S.profile.is_owner) return true;
+  return !!S.perms[module + ':' + action];
+}
+function anyCan(module, actions) { return actions.some(a => can(module, a)); }
+
+/* ---------- تنبيهات ---------- */
+function toast(msg, kind = 'ok') {
+  const box = $('#toasts'); if (!box) return;
+  const d = document.createElement('div');
+  d.className = 'toast ' + (kind === 'err' ? 'err' : kind === 'info' ? 'info' : '');
+  d.textContent = msg; box.appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; setTimeout(() => d.remove(), 320); }, kind === 'err' ? 6000 : 3200);
+}
+function closeModal() {
+  const root = $('#modal-root'); if (!root) return;
+  const last = root.lastElementChild;
+  if (last) last.remove();
+}
+function modal({ title, body, footer, wide, onMount }) {
+  const root = $('#modal-root');
+  const wrap = document.createElement('div');
+  wrap.className = 'overlay';
+  wrap.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3>${esc(title)}</h3><div class="x" data-x="1">×</div></div>
+    <div class="modal-body">${body}</div>${footer ? `<div class="modal-foot">${footer}</div>` : ''}</div>`;
+  root.appendChild(wrap);
+  const close = () => wrap.remove();
+  wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
+  wrap.querySelector('[data-x]').onclick = close;
+  const onEsc = e => {
+    if (e.key !== 'Escape') return;
+    // يُغلق النافذة العليا فقط
+    const last = root.lastElementChild;
+    if (last === wrap) { close(); document.removeEventListener('keydown', onEsc); }
+  };
+  document.addEventListener('keydown', onEsc);
+  if (onMount) onMount(wrap);
+  return wrap;
+}
+function confirmBox(msg, okText = 'تأكيد') {
+  return new Promise(res => {
+    modal({
+      title: 'تأكيد العملية',
+      body: `<p style="margin:0">${esc(msg)}</p>`,
+      footer: `<button class="btn danger" id="cf-ok">${esc(okText)}</button><button class="btn ghost" id="cf-no">إلغاء</button>`,
+      onMount(r) {
+        $('#cf-ok', r).onclick = () => { closeModal(); res(true); };
+        $('#cf-no', r).onclick = () => { closeModal(); res(false); };
+      }
+    });
+  });
+}
+
+/* ============================================================
+   طبقة البيانات: Supabase أو نسخة محلية تجريبية
+   ============================================================ */
+const DB = {
+  sb: null,
+  mode() { return S.mode; },
+
+  init() {
+    const c = window.APP_CONFIG || {};
+    if (c.supabaseUrl && c.supabaseAnonKey && window.supabase) {
+      this.sb = window.supabase.createClient(c.supabaseUrl, c.supabaseAnonKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      S.mode = 'cloud';
+    } else {
+      /* لا يوجد نسخة محلية تجريبية: التطبيق يعمل على قاعدة البيانات فقط */
+      S.mode = 'error';
+    }
+    return S.mode;
+  },
+
+  /* ---- قراءة كل الجداول إلى الذاكرة ---- */
+  async loadAll() {
+    {
+      const results = await Promise.all(TABLES.map(t =>
+        this.sb.from(PHYS(t)).select('*').then(({ data, error }) => ({ t, data, error }))));
+      results.forEach(({ t, data, error }) => {
+        S.db[t] = error ? [] : (data || []);
+        if (error) {
+          if (t !== 'credentials' && (['42P01','PGRST205'].includes(error.code) || /does not exist|schema cache/i.test(error.message))) S.schemaMissing = true;
+          else if (!/permission|policy|row-level/i.test(error.message)) console.warn('load', t, error.message);
+        }
+      });
+    }
+    this.readSettings();
+    S.roles = S.db.roles || [];
+    S.modules = sortBy(S.db.modules || [], 'sort_order');
+  },
+
+  readSettings() {
+    const rows = S.db.app_settings || [];
+    S.settings = {};
+    rows.forEach(r => { S.settings[r.key] = r.value; });
+    if (!S.settings.org) S.settings.org = { name: window.APP_CONFIG?.orgName || 'إدارة المواشي والاشتراكات', currency: 'ج.م' };
+  },
+
+  async setSetting(key, value) {
+    S.settings[key] = value;
+    const { error } = await this.sb.from(PHYS('app_settings')).upsert({ key, value, updated_by: S.user?.id });
+    if (error) throw new Error(error.message);
+  },
+
+  /* ---- كتابة ---- */
+  async insert(table, row) {
+    const rec = { ...row };
+    const { data, error } = await this.sb.from(PHYS(table)).insert(rec).select().single();
+    if (error) throw new Error(error.message);
+    S.db[table] = [...(S.db[table] || []), data];
+    return data;
+  },
+
+  async update(table, id, patch) {
+    const { data, error } = await this.sb.from(PHYS(table)).update(patch).eq('id', id).select().single();
+    if (error) throw new Error(error.message);
+    const arr = S.db[table] || []; const i = arr.findIndex(r => r.id === id);
+    if (i >= 0) arr[i] = data; else arr.push(data);
+    return data;
+  },
+
+  async remove(table, id) {
+    const { error } = await this.sb.from(PHYS(table)).delete().eq('id', id);
+    if (error) throw new Error(error.message);
+    S.db[table] = (S.db[table] || []).filter(r => r.id !== id);
+  },
+
+  /* ---- المصادقة ---- */
+  async signIn(email, password) {
+    if (!this.sb) throw new Error('تعذّر الاتصال بالخدمة — تحقق من الإنترنت وأعد تحميل الصفحة.');
+    const { data, error } = await this.sb.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(translateAuthError(error.message));
+    S.user = data.user;
+  },
+
+  async signOut() {
+    if (S.mode === 'cloud') await this.sb.auth.signOut();
+    S.user = null; S.profile = null; S.perms = {};
+    localStorage.removeItem('mawashi.session');
+  },
+
+  async restore() {
+    if (!this.sb) return false;
+    const { data } = await this.sb.auth.getSession();
+    if (!data?.session?.user) return false;
+    S.user = data.session.user;
+    return true;
+  },
+
+  async loadIdentity() {
+    let { data, error } = await this.sb.from(PHYS('profiles')).select('*').eq('id', S.user.id).maybeSingle();
+    if (error) {
+      if (['42P01','PGRST205'].includes(error.code) || /does not exist|schema cache/i.test(error.message))
+        throw new Error('قاعدة البيانات لم تُجهَّز بعد — نفّذ ملف mw_schema.sql في مشروع Supabase أولًا.');
+      throw new Error('تعذر تحميل بيانات الحساب: ' + error.message);
+    }
+    if (!data) throw new Error('هذا البريد لا يملك حسابًا في هذا النظام. اطلب من مدير النظام إنشاء حساب لك.');
+    S.profile = data;
+    if (data.status !== 'active') throw new Error('هذا الحساب موقوف. راجع مدير النظام.');
+    S.perms = {};
+    const [rp, up] = await Promise.all([
+      this.sb.from(PHYS('role_permissions')).select('*').eq('role_id', data.role_id || '00000000-0000-0000-0000-000000000000'),
+      this.sb.from(PHYS('user_permissions')).select('*').eq('user_id', data.id)
+    ]);
+    (rp.data || []).forEach(r => { S.perms[r.module + ':' + r.action] = !!r.allowed; });
+    (up.data || []).forEach(r => { S.perms[r.module + ':' + r.action] = !!r.allowed; });
+    try { await this.sb.rpc('mw_touch_login'); } catch (e) { /* غير حرج */ }
+  },
+
+  async signUp(email, password, fullName) {
+    const { data, error } = await this.sb.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+    if (error) throw new Error(translateAuthError(error.message));
+    return data;
+  },
+
+
+};
+
+function translateAuthError(m) {
+  const s = String(m || '');
+  if (/Invalid login credentials/i.test(s)) return 'البريد أو كلمة المرور غير صحيحة';
+  if (/Email not confirmed/i.test(s)) return 'البريد لم يُؤكد بعد';
+  if (/User already registered/i.test(s)) return 'هذا البريد مسجل بالفعل';
+  if (/Password should be at least/i.test(s)) return 'كلمة المرور قصيرة (٦ أحرف على الأقل)';
+  if (/rate limit|too many/i.test(s)) return 'محاولات كثيرة — انتظر قليلًا ثم حاول';
+  if (/fetch|network/i.test(s)) return 'تعذر الاتصال بالخادم — تحقق من الإنترنت';
+  return s;
+}
+/* ============================================================
+   ui.js — محرك الجداول والنماذج والاستيراد والتصدير والطباعة
+   ============================================================ */
+const PAGE_SIZE = 25;
+
+function tagFor(v) {
+  const m = { approved: ['معتمد', 'ok'], draft: ['مسودة', 'warn'], cancelled: ['ملغي', 'bad'],
+    active: ['نشط', 'ok'], completed: ['مكتمل', 'info'], available: ['متاح', 'ok'],
+    sold: ['مباع', 'mute'], dead: ['نافق', 'bad'] };
+  const x = m[v]; return x ? `<span class="tag ${x[1]}">${x[0]}</span>` : esc(v || '—');
+}
+function activeTag(v) { return v === false ? '<span class="tag mute">موقوف</span>' : '<span class="tag ok">نشط</span>'; }
+
+function cellValue(col, row) {
+  let v = row[col.k];
+  if (col.render) return col.render(row);
+  if (v == null || v === '') return '—';
+  if (col.type === 'money') return money(v) + (col.noCur ? '' : ' ' + CUR());
+  if (col.type === 'num') return int(v);
+  if (col.type === 'date') return fmtDate(v);
+  if (col.type === 'datetime') return fmtDateTime(v);
+  if (col.type === 'status') return tagFor(v);
+  if (col.type === 'active') return activeTag(v);
+  if (col.ref) return esc(nameOf(col.ref, v));
+  return esc(v);
+}
+
+/* ---------- جدول عام ---------- */
+function tableHTML(cfg, rows, opts = {}) {
+  const cols = cfg.columns;
+  const head = cols.map(c => `<th class="${c.cls || ''}">${esc(c.t)}</th>`).join('') +
+    (opts.actions === false ? '' : '<th style="width:1%"></th>');
+  const body = rows.map(r => {
+    const tds = cols.map(c => `<td class="${c.cls || ''}">${cellValue(c, r)}</td>`).join('');
+    const acts = opts.actions === false ? '' : `<td><div class="actions">${rowActionsHTML(cfg, r)}</div></td>`;
+    return `<tr data-id="${esc(r.id)}">${tds}${acts}</tr>`;
+  }).join('');
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body || `<tr><td colspan="${cols.length + 1}"><div class="empty"><div class="big">${icon('file', 34)}</div>لا توجد سجلات بعد</div></td></tr>`}</tbody></table></div>`;
+}
+
+function rowActionsHTML(cfg, row) {
+  const out = [];
+  const extra = cfg.rowActions ? cfg.rowActions(row) : [];
+  extra.forEach((a, i) => out.push(`<button class="btn icon" data-act="x${i}" title="${esc(a.title || a.label)}">${icon(a.icon || 'file', 16)}</button>`));
+  if (can(cfg.module, 'edit')) out.push(`<button class="btn icon" data-act="edit" title="تعديل">${icon('edit', 16)}</button>`);
+  if (can(cfg.module, 'delete') && cfg.canDelete !== false) out.push(`<button class="btn icon" data-act="del" title="حذف">${icon('trash', 16)}</button>`);
+  return out.join('');
+}
+
+function bindRowActions(cfg, container, rows, after) {
+  $$('tbody tr', container).forEach(tr => {
+    const row = rows.find(r => r.id === tr.dataset.id); if (!row) return;
+    $$('button[data-act]', tr).forEach(btn => {
+      btn.onclick = async e => {
+        e.stopPropagation();
+        const act = btn.dataset.act;
+        if (act === 'edit') return openForm(cfg, row, after);
+        if (act === 'del') return deleteRow(cfg, row, after);
+        if (act.startsWith('x')) {
+          const extra = cfg.rowActions ? cfg.rowActions(row) : [];
+          const a = extra[Number(act.slice(1))]; if (a) a.onClick(row);
+        }
+      };
+    });
+  });
+}
+
+async function deleteRow(cfg, row, after) {
+  const isFin = ['invoices', 'expenses', 'transfers'].includes(cfg.table);
+  if (isFin && row.status === 'approved') {
+    const ok = await confirmBox('هذا سجل مالي معتمد ولا يمكن حذفه. هل تريد إلغاءه؟ سيظل ظاهرًا في السجل مع حالة «ملغي».', 'إلغاء السجل');
+    if (!ok) return;
+    try {
+      await DB.update(cfg.table, row.id, { status: 'cancelled', cancelled_reason: 'إلغاء من شاشة السجلات' });
+      toast('تم إلغاء السجل'); after && after();
+    } catch (e) { toast(e.message, 'err'); }
+    return;
+  }
+  const ok = await confirmBox(`تأكيد حذف «${row.name || row.serial || row.code || 'السجل'}»؟ لا يمكن التراجع.`, 'حذف');
+  if (!ok) return;
+  try { await DB.remove(cfg.table, row.id); toast('تم الحذف'); after && after(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+
+/* ---------- نموذج إضافة/تعديل ---------- */
+function fieldHTML(f, row) {
+  const raw = row ? row[f.k] : undefined;
+  const has = raw !== undefined && raw !== null && raw !== '';
+  const v = has ? raw : (f.default !== undefined ? (typeof f.default === 'function' ? f.default() : f.default) : '');
+  const req = f.req ? 'required' : '';
+  const id = 'f-' + f.k;
+  if (f.type === 'select' || f.ref) {
+    let opts = f.options || [];
+    if (f.ref) {
+      const src = f.refFilter ? S.db[f.ref].filter(f.refFilter) : S.db[f.ref] || [];
+      opts = activeOf(f.ref).length && !f.includeInactive ? activeOf(f.ref) : src;
+      opts = opts.map(r => ({ v: r.id, t: r[f.labelField || 'name'] + (f.labelField === 'code' && r.customer_id ? ' — ' + nameOf('customers', r.customer_id) : '') }));
+    }
+    const list = opts.map(o => {
+      const arr = Array.isArray(o);
+      const ov = arr ? o[0] : (o.v !== undefined ? o.v : o);
+      const ot = arr ? o[1] : (o.t !== undefined ? o.t : o);
+      return `<option value="${esc(ov)}" ${String(ov) === String(v) ? 'selected' : ''}>${esc(ot)}</option>`;
+    }).join('');
+    const addBtn = f.ref && f.inlineAdd !== false
+      ? `<button type="button" class="btn ghost sm" data-addref="${esc(f.ref)}" title="إضافة ${esc((ENT[f.ref] && ENT[f.ref].singular) || 'جديد')}">${icon('plus', 14)}</button>` : '';
+    return `<div class="field ${f.full ? 'full' : ''}"><label for="${id}">${esc(f.t)}${f.req ? ' *' : ''}</label>
+      <div style="display:flex;gap:6px;align-items:center">
+        <select class="input" id="${id}" data-k="${f.k}" ${req} style="flex:1">${f.allowEmpty === false ? '' : '<option value="">— اختر —</option>'}${list}</select>
+        ${addBtn}
+      </div></div>`;
+  }
+  if (f.type === 'textarea') {
+    return `<div class="field full"><label for="${id}">${esc(f.t)}</label><textarea class="input" id="${id}" data-k="${f.k}" ${req}>${esc(v)}</textarea></div>`;
+  }
+  if (f.type === 'checkbox') {
+    return `<div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:500">
+      <input type="checkbox" id="${id}" data-k="${f.k}" ${v ? 'checked' : ''} style="width:17px;height:17px;accent-color:#c8a24a"> ${esc(f.t)}</label></div>`;
+  }
+  const type = f.type === 'money' || f.type === 'num' ? 'number' : f.type === 'date' ? 'date' : f.type === 'tel' ? 'tel' : f.type === 'email' ? 'email' : 'text';
+  return `<div class="field ${f.full ? 'full' : ''}"><label for="${id}">${esc(f.t)}${f.req ? ' *' : ''}</label>
+    <input class="input" id="${id}" data-k="${f.k}" type="${type}" ${type === 'number' ? 'step="any" inputmode="decimal"' : ''}
+      value="${esc(v)}" ${req} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''} ${f.readonly ? 'readonly' : ''}></div>`;
+}
+
+function openForm(cfg, row, after, preset = {}) {
+  const isEdit = !!row;
+  const data = isEdit ? row : { ...preset };
+  const fields = cfg.fields;
+  const body = `<form id="crud-form"><div class="form-grid">${fields.map(f => fieldHTML(f, data)).join('')}</div>
+    <div id="form-err" class="err hidden"></div></form>`;
+  modal({
+    title: (isEdit ? 'تعديل ' : 'إضافة ') + cfg.singular,
+    wide: fields.length > 6,
+    body,
+    footer: `<button class="btn gold" id="form-save">${isEdit ? 'حفظ التعديل' : 'إضافة'}</button>
+             <button class="btn ghost" id="form-cancel">إلغاء</button>`,
+    onMount(root) {
+      $('#form-cancel', root).onclick = closeModal;
+      const form = $('#crud-form', root);
+      $$('[data-addref]', form).forEach(btn => btn.onclick = e => {
+        e.preventDefault();
+        const sel = btn.closest('.field').querySelector('select');
+        quickAddRef(btn.dataset.addref, row => {
+          const f = fields.find(x => x.ref === btn.dataset.addref) || { ref: btn.dataset.addref };
+          fillRefSelect(sel, f, row.id);
+        });
+      });
+      if (cfg.onFormMount) cfg.onFormMount(form, data);
+      $('#form-save', root).onclick = async () => {
+        const patch = {};
+        let bad = null;
+        fields.forEach(f => {
+          const el = form.querySelector(`[data-k="${f.k}"]`); if (!el) return;
+          let v = f.type === 'checkbox' ? el.checked : el.value.trim();
+          if (f.type === 'money' || f.type === 'num') v = v === '' ? (f.default ?? 0) : num(v);
+          if (v === '' || v === null) v = null;
+          if (f.req && (v === null || v === '')) bad = bad || f.t;
+          if (f.ref || f.type === 'select') v = v === '' ? null : v;
+          patch[f.k] = v;
+        });
+        if (bad) return showFormErr('حقل مطلوب: ' + bad);
+        if (cfg.validate) { const msg = cfg.validate(patch, isEdit ? row : null); if (msg) return showFormErr(msg); }
+        if (cfg.transform) Object.assign(patch, cfg.transform(patch, isEdit ? row : null) || {});
+        const btn = $('#form-save', root); btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
+        try {
+          if (isEdit) await DB.update(cfg.table, row.id, patch);
+          else await DB.insert(cfg.table, patch);
+          closeModal(); toast(isEdit ? 'تم حفظ التعديل' : 'تمت الإضافة');
+          after && after();
+        } catch (e) { showFormErr(e.message); btn.disabled = false; btn.textContent = isEdit ? 'حفظ التعديل' : 'إضافة'; }
+      };
+      const first = $('input:not([readonly]),select,textarea', form); if (first) first.focus();
+    }
+  });
+}
+function showFormErr(msg) { const e = $('#form-err'); if (e) { e.textContent = msg; e.classList.remove('hidden'); } }
+
+
+/* ---------- إضافة قيمة مرجعية جديدة من داخل النموذج ---------- */
+function fillRefSelect(sel, f, selectedId) {
+  if (!sel) return;
+  const rows = activeOf(f.ref);
+  const first = sel.querySelector('option[value=""]');
+  sel.innerHTML = (f.allowEmpty === false ? '' : '<option value="">— اختر —</option>') +
+    rows.map(r => `<option value="${esc(r.id)}" ${String(r.id) === String(selectedId) ? 'selected' : ''}>${esc(r[f.labelField || 'name'])}</option>`).join('');
+  if (selectedId) sel.value = selectedId;
+}
+
+function quickAddRef(table, onCreated) {
+  const cfg = ENT[table];
+  const fields = (cfg && cfg.fields) ? cfg.fields : [{ k: 'name', t: 'الاسم', req: true }];
+  modal({
+    title: 'إضافة ' + ((cfg && cfg.singular) || 'قيمة جديدة'),
+    body: `<form id="qa-form"><div class="form-grid">${fields.map(f => fieldHTML(f, null)).join('')}</div>
+      <div id="qa-err" class="err hidden"></div></form>`,
+    footer: `<button class="btn gold" id="qa-save">إضافة</button><button class="btn ghost" id="qa-cancel">إلغاء</button>`,
+    onMount(root) {
+      $('#qa-cancel', root).onclick = closeModal;
+      const form = $('#qa-form', root);
+      // إضافة سريعة متداخلة (مثال: صنف داخل نوع)
+      $$('[data-addref]', form).forEach(btn => btn.onclick = e => {
+        e.preventDefault();
+        quickAddRef(btn.dataset.addref, row => fillRefSelect(btn.closest('.field').querySelector('select'), { ref: btn.dataset.addref }, row.id));
+      });
+      $('#qa-save', root).onclick = async () => {
+        const patch = {}; let bad = null;
+        fields.forEach(f => {
+          const el = form.querySelector(`[data-k="${f.k}"]`); if (!el) return;
+          let v = f.type === 'checkbox' ? el.checked : el.value.trim();
+          if (f.type === 'money' || f.type === 'num') v = v === '' ? (f.default ?? 0) : num(v);
+          if (v === '') v = null;
+          if (f.req && (v === null || v === '')) bad = bad || f.t;
+          patch[f.k] = v;
+        });
+        if (bad) { const e = $('#qa-err', root); e.textContent = 'حقل مطلوب: ' + bad; e.classList.remove('hidden'); return; }
+        const btn = $('#qa-save', root); btn.disabled = true; btn.textContent = 'جارٍ الإضافة…';
+        try {
+          const row = await DB.insert(table, patch);
+          closeModal(); toast('تمت إضافة ' + ((cfg && cfg.singular) || 'القيمة'));
+          if (onCreated) onCreated(row);
+        } catch (e) {
+          const el = $('#qa-err', root); el.textContent = e.message; el.classList.remove('hidden');
+          btn.disabled = false; btn.textContent = 'إضافة';
+        }
+      };
+    }
+  });
+}
+
+/* ---------- صفحة CRUD عامة ---------- */
+function crudPage(cfg, mount) {
+  const st = S.query[cfg.key] = S.query[cfg.key] || { q: '', filters: {}, page: 1, sort: cfg.defaultSort || null };
+  const draw = () => {
+    let rows = (S.db[cfg.table] || []).slice();
+    if (cfg.scope) rows = rows.filter(cfg.scope);
+    if (st.q) {
+      const q = st.q.toLowerCase();
+      rows = rows.filter(r => (cfg.search || []).some(k => {
+        const raw = r[k]; if (raw == null) return false;
+        const label = (cfg.fields.find(f => f.k === k)?.ref) ? nameOf(cfg.fields.find(f => f.k === k).ref, raw) : raw;
+        return String(label).toLowerCase().includes(q);
+      }));
+    }
+    Object.entries(st.filters).forEach(([k, v]) => {
+      if (v === '' || v === undefined || v === null) return;
+      rows = rows.filter(r => String(r[k]) === String(v));
+    });
+    if (st.sort) rows = sortBy(rows, st.sort.k, st.sort.dir);
+    else if (cfg.defaultSort) rows = sortBy(rows, cfg.defaultSort.k, cfg.defaultSort.dir);
+    if (cfg.decorate) rows = cfg.decorate(rows);
+
+    const total = rows.length, pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    st.page = Math.min(st.page, pages);
+    const pageRows = rows.slice((st.page - 1) * PAGE_SIZE, st.page * PAGE_SIZE);
+
+    const filterHTML = (cfg.filters || []).map(f => {
+      let list = typeof f.options === 'function' ? f.options() : (f.options || []);
+      if (f.ref) list = activeOf(f.ref).map(r => [r.id, r.name]);
+      const opts = list.map(o => `<option value="${esc(o[0])}" ${String(st.filters[f.k]) === String(o[0]) ? 'selected' : ''}>${esc(o[1])}</option>`).join('');
+      return `<select class="input" data-filter="${f.k}"><option value="">${esc(f.t)}: الكل</option>${opts}</select>`;
+    }).join('');
+
+    const btn = (perm, label, id, cls = 'ghost') => can(cfg.module, perm) ? `<button class="btn ${cls} sm" id="${id}">${label}</button>` : '';
+
+    mount.innerHTML = `
+      <div class="toolbar">
+        <div class="search"><input class="input" id="q" placeholder="بحث…" value="${esc(st.q)}"></div>
+        ${filterHTML}
+        <div class="sep"></div>
+        ${btn('add', icon('plus', 16) + ' إضافة', 'add-btn', 'gold')}
+        ${btn('import', icon('download', 16) + ' استيراد Excel', 'imp-btn')}
+        ${btn('export', icon('upload', 16) + ' تصدير Excel', 'exp-btn')}
+        ${btn('print', icon('printer', 16) + ' طباعة', 'prn-btn')}
+      </div>
+      <div id="tbl"></div>
+      ${pages > 1 ? `<div class="pager"><button class="btn ghost sm" id="prev" ${st.page === 1 ? 'disabled' : ''}>السابق</button>
+        <span>صفحة ${st.page} من ${pages} — ${int(total)} سجل</span>
+        <button class="btn ghost sm" id="next" ${st.page === pages ? 'disabled' : ''}>التالي</button></div>`
+      : `<div class="pager"><span>${int(total)} سجل</span></div>`}`;
+
+    $('#tbl', mount).innerHTML = tableHTML(cfg, pageRows);
+    bindRowActions(cfg, $('#tbl', mount), pageRows, draw);
+
+    $('#q', mount).oninput = debounce(e => { st.q = e.target.value; st.page = 1; draw(); }, 220);
+    $$('[data-filter]', mount).forEach(sel => sel.onchange = e => {
+      st.filters[sel.dataset.filter] = e.target.value; st.page = 1; draw();
+    });
+    const addBtn = $('#add-btn', mount); if (addBtn) addBtn.onclick = () => openForm(cfg, null, draw);
+    const expBtn = $('#exp-btn', mount); if (expBtn) expBtn.onclick = () => exportExcel(cfg, rows);
+    const impBtn = $('#imp-btn', mount); if (impBtn) impBtn.onclick = () => importExcel(cfg, draw);
+    const prnBtn = $('#prn-btn', mount); if (prnBtn) prnBtn.onclick = () => printRows(cfg.title, cfg, rows);
+    const prev = $('#prev', mount); if (prev) prev.onclick = () => { st.page--; draw(); };
+    const next = $('#next', mount); if (next) next.onclick = () => { st.page++; draw(); };
+  };
+  draw();
+}
+
+/* ---------- تصدير Excel ---------- */
+function exportExcel(cfg, rows) {
+  const cols = cfg.columns.filter(c => c.type !== 'active' || true);
+  const head = cols.map(c => c.t);
+  const data = rows.map(r => cols.map(c => {
+    const v = r[c.k];
+    if (c.ref) return nameOf(c.ref, v);
+    if (c.type === 'status') return ({ approved: 'معتمد', draft: 'مسودة', cancelled: 'ملغي', active: 'نشط', completed: 'مكتمل', available: 'متاح', sold: 'مباع', dead: 'نافق' })[v] || v || '';
+    if (c.type === 'date') return v ? fmtDate(v) : '';
+    if (c.type === 'active') return v === false ? 'موقوف' : 'نشط';
+    return v ?? '';
+  }));
+  const name = (cfg.title || cfg.key) + '-' + today();
+  if (window.XLSX) {
+    const ws = XLSX.utils.aoa_to_sheet([head, ...data]);
+    ws['!cols'] = head.map((h, i) => ({ wch: Math.min(34, Math.max(12, ...data.map(r => String(r[i] ?? '').length + 2))) }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'بيانات');
+    XLSX.writeFile(wb, name + '.xlsx');
+  } else {
+    const csv = [head, ...data].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    downloadBlob('\ufeff' + csv, name + '.csv', 'text/csv;charset=utf-8');
+  }
+  toast('تم تصدير ' + int(rows.length) + ' سجل');
+}
+function downloadBlob(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ---------- استيراد Excel ---------- */
+function importExcel(cfg, after) {
+  const body = `<p class="muted small" style="margin-top:0">اختر ملف Excel (.xlsx) أو CSV. يجب أن يحتوي الصف الأول على أسماء الأعمدة كما تظهر في التصدير.</p>
+    <input type="file" id="imp-file" class="input" accept=".xlsx,.xls,.csv">
+    <div id="imp-preview" style="margin-top:14px"></div>`;
+  modal({
+    title: 'استيراد ' + cfg.title, body,
+    footer: `<button class="btn gold" id="imp-go" disabled>استيراد</button><button class="btn ghost" id="imp-cancel">إلغاء</button>`,
+    onMount(root) {
+      $('#imp-cancel', root).onclick = closeModal;
+      let parsed = [];
+      $('#imp-file', root).onchange = async e => {
+        const file = e.target.files[0]; if (!file) return;
+        try {
+          let rows;
+          if (window.XLSX) {
+            const buf = await file.arrayBuffer();
+            const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+            rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false });
+          } else {
+            const text = await file.text();
+            rows = csvToRows(text);
+          }
+          parsed = rows.map(r => mapImportRow(cfg, r)).filter(r => Object.values(r).some(v => v !== null && v !== ''));
+          const cols = cfg.fields.filter(f => f.type !== 'checkbox');
+          $('#imp-preview', root).innerHTML = `<div class="tag info">${int(parsed.length)} صف جاهز</div>
+            <div class="tbl-wrap" style="margin-top:10px;max-height:240px"><table class="tbl"><thead><tr>${cols.map(f => `<th>${esc(f.t)}</th>`).join('')}</tr></thead>
+            <tbody>${parsed.slice(0, 8).map(r => `<tr>${cols.map(f => `<td>${esc(f.ref ? nameOf(f.ref, r[f.k]) : r[f.k] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+          $('#imp-go', root).disabled = parsed.length === 0;
+        } catch (err) { toast('تعذر قراءة الملف: ' + err.message, 'err'); }
+      };
+      $('#imp-go', root).onclick = async () => {
+        const btn = $('#imp-go', root); btn.disabled = true; btn.textContent = 'جارٍ الاستيراد…';
+        let ok = 0, fail = 0;
+        for (const row of parsed) {
+          try { await DB.insert(cfg.table, row); ok++; } catch (e) { fail++; }
+        }
+        closeModal(); toast(`تم استيراد ${int(ok)} سجل${fail ? ' — فشل ' + int(fail) : ''}`, fail ? 'err' : 'ok');
+        after && after();
+      };
+    }
+  });
+}
+function csvToRows(text) {
+  const lines = text.replace(/^\ufeff/, '').split(/\r?\n/).filter(Boolean);
+  const head = lines[0].split(',').map(h => h.replace(/^"|"$/g, ''));
+  return lines.slice(1).map(l => {
+    const cells = l.match(/("([^"]|"")*"|[^,]*)(,|$)/g) || [];
+    const obj = {}; head.forEach((h, i) => obj[h] = (cells[i] || '').replace(/,$/, '').replace(/^"|"$/g, '').replace(/""/g, '"'));
+    return obj;
+  });
+}
+function mapImportRow(cfg, raw) {
+  const out = {};
+  const norm = s => String(s || '').replace(/\s+/g, ' ').trim();
+  cfg.fields.forEach(f => {
+    let v = raw[f.t] !== undefined ? raw[f.t] : raw[f.k];
+    if (v === undefined) { out[f.k] = f.type === 'checkbox' ? false : null; return; }
+    v = norm(v);
+    if (v === '') { out[f.k] = null; return; }
+    if (f.ref) {
+      const found = (S.db[f.ref] || []).find(r => String(r[f.labelField || 'name']).trim() === v);
+      out[f.k] = found ? found.id : null;
+    } else if (f.type === 'money' || f.type === 'num') out[f.k] = num(v);
+    else if (f.type === 'date') { const d = new Date(v); out[f.k] = isNaN(d) ? null : d.toISOString().slice(0, 10); }
+    else if (f.type === 'checkbox') out[f.k] = /^(true|1|نعم|نشط|yes)$/i.test(v);
+    else out[f.k] = v;
+  });
+  if (cfg.transform) Object.assign(out, cfg.transform(out, null) || {});
+  return out;
+}
+
+/* ---------- طباعة ---------- */
+function docHeaderHTML(title, sub) {
+  const org = S.settings.org || {};
+  return `<div class="doc-head"><div class="logo">${logoHTML()}</div>
+    <div><h2 style="letter-spacing:.12em">${esc(BRAND)}</h2>
+      <div class="muted small">${esc(subtitleName())} — ${esc(title)}${sub ? ' · ' + esc(sub) : ''}</div></div>
+    <div class="meta">تاريخ الطباعة: ${fmtDate(today())}<br>${esc(S.profile?.full_name || '')}<br>${esc(org.phone || '')}</div></div>`;
+}
+function printHTML(inner, title) {
+  const css = `<link rel="stylesheet" href="${location.origin}${location.pathname.replace(/[^/]*$/, '')}styles.css">`;
+  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title>${css}
+    <style>body{background:#fff;padding:8mm} .doc{border:none;box-shadow:none;padding:0} table.tbl{min-width:0;font-size:12px}</style>
+    </head><body><div class="doc">${inner}</div></body></html>`;
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;inset:0;width:0;height:0;border:0;opacity:0';
+  document.body.appendChild(f);
+  f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+  f.onload = () => { setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 1500); }, 250); };
+}
+function printRows(title, cfg, rows) {
+  const cols = cfg.columns;
+  const inner = docHeaderHTML(title, `${int(rows.length)} سجل`) + `
+    <table><thead><tr>${cols.map(c => `<th>${esc(c.t)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${cols.map(c => `<td>${cellValue(c, r)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div class="sign"><div>توقيع المسؤول</div><div>توقيع المدير</div></div>`;
+  printHTML(inner, title);
+}
+/* ============================================================
+   entities.js — تعريف كل إدارة (حقولها وأعمدتها وقواعدها)
+   ============================================================ */
+const approvedInvoices = () => (S.db.invoices || []).filter(i => i.status === 'approved');
+const paidForSub = subId => approvedInvoices().filter(i => i.subscription_id === subId).reduce((a, i) => a + num(i.amount), 0);
+const paidForCustomer = cid => approvedInvoices().filter(i => i.customer_id === cid).reduce((a, i) => a + num(i.amount), 0);
+const subscribedForCustomer = cid => (S.db.subscriptions || [])
+  .filter(s => s.customer_id === cid && s.status !== 'cancelled').reduce((a, s) => a + num(s.total_amount), 0);
+const treasuryBalance = tid => {
+  const t = byId('treasuries', tid); if (!t) return 0;
+  let b = num(t.opening_balance);
+  approvedInvoices().filter(i => i.treasury_id === tid).forEach(i => b += num(i.amount));
+  (S.db.expenses || []).filter(e => e.status === 'approved' && e.treasury_id === tid).forEach(e => b -= num(e.amount));
+  (S.db.transfers || []).filter(x => x.status === 'approved').forEach(x => {
+    if (x.to_treasury_id === tid) b += num(x.amount);
+    if (x.from_treasury_id === tid) b -= num(x.amount);
+  });
+  return b;
+};
+
+const ENT = {};
+
+/* ---------------- العملاء ---------------- */
+ENT.customers = {
+  key: 'customers', table: 'customers', module: 'customers', title: 'العملاء', singular: 'عميل', icon: '👥',
+  search: ['name', 'phone', 'code', 'national_id'],
+  defaultSort: { k: 'created_at', dir: -1 },
+  filters: [{ k: 'active', t: 'الحالة', options: [[true, 'نشط'], [false, 'موقوف']] },
+            { k: 'category_id', t: 'التصنيف', options: () => [] }],
+  columns: [
+    { k: 'code', t: 'الكود', cls: 'num' },
+    { k: 'name', t: 'الاسم' },
+    { k: 'phone', t: 'الهاتف', cls: 'num' },
+    { k: 'category_id', t: 'التصنيف', ref: 'categories' },
+    { k: 'subscribed', t: 'إجمالي الاشتراكات', type: 'money' },
+    { k: 'remaining', t: 'المتبقي', type: 'money' },
+    { k: 'active', t: 'الحالة', type: 'active' }
+  ],
+  fields: [
+    { k: 'name', t: 'الاسم', req: true },
+    { k: 'phone', t: 'الهاتف (واتساب)', type: 'tel', placeholder: '01xxxxxxxxx' },
+    { k: 'phone2', t: 'هاتف آخر', type: 'tel' },
+    { k: 'category_id', t: 'التصنيف', ref: 'categories' },
+    { k: 'national_id', t: 'الرقم القومي' },
+    { k: 'address', t: 'العنوان', type: 'textarea' },
+    { k: 'notes', t: 'ملاحظات', type: 'textarea' },
+    { k: 'active', t: 'نشط', type: 'checkbox', default: true }
+  ],
+  decorate: rows => rows.map(r => {
+    const sub = subscribedForCustomer(r.id), paid = paidForCustomer(r.id);
+    return { ...r, subscribed: sub, paid, remaining: sub - paid };
+  }),
+  rowActions: row => [
+    { label: 'كشف', icon: 'receipt', title: 'كشف حساب', onClick: r => openStatement('customer', r.id) },
+    { label: 'واتساب', icon: 'message', title: 'رسالة واتساب', onClick: r => openWhatsApp(r.id) }
+  ]
+};
+
+/* ---------------- الاشتراكات ---------------- */
+ENT.subscriptions = {
+  key: 'subscriptions', table: 'subscriptions', module: 'subscriptions', title: 'الاشتراكات', singular: 'اشتراك', icon: '📜',
+  search: ['code', 'customer_id', 'group_id'],
+  defaultSort: { k: 'created_at', dir: -1 },
+  filters: [{ k: 'status', t: 'الحالة', options: [['active', 'نشط'], ['completed', 'مكتمل'], ['cancelled', 'ملغي']] },
+            { k: 'group_id', t: 'المجموعة', options: () => [] }],
+  columns: [
+    { k: 'code', t: 'الكود', cls: 'num' },
+    { k: 'customer_id', t: 'العميل', ref: 'customers' },
+    { k: 'group_id', t: 'المجموعة', ref: 'groups' },
+    { k: 'share_system_id', t: 'النصيب', ref: 'share_systems' },
+    { k: 'shares', t: 'عدد الأنصبة', type: 'num' },
+    { k: 'total_amount', t: 'الإجمالي', type: 'money' },
+    { k: 'paid', t: 'المسدد', type: 'money' },
+    { k: 'remaining', t: 'المتبقي', type: 'money' },
+    { k: 'status', t: 'الحالة', type: 'status' }
+  ],
+  fields: [
+    { k: 'customer_id', t: 'العميل', ref: 'customers', req: true },
+    { k: 'group_id', t: 'المجموعة', ref: 'groups', req: true },
+    { k: 'share_system_id', t: 'نظام النصيب', ref: 'share_systems', req: true },
+    { k: 'shares', t: 'عدد الأنصبة', type: 'num', default: 1, req: true },
+    { k: 'share_price', t: 'سعر النصيب', type: 'money', req: true },
+    { k: 'total_amount', t: 'الإجمالي', type: 'money', req: true },
+    { k: 'start_date', t: 'تاريخ البداية', type: 'date', default: () => today() },
+    { k: 'status', t: 'الحالة', type: 'select', options: [['active', 'نشط'], ['completed', 'مكتمل'], ['cancelled', 'ملغي']], default: 'active' },
+    { k: 'notes', t: 'ملاحظات', type: 'textarea' }
+  ],
+  onFormMount(form) {
+    const sh = form.querySelector('[data-k="shares"]'), pr = form.querySelector('[data-k="share_price"]'), tt = form.querySelector('[data-k="total_amount"]');
+    const upd = () => { if (sh.value && pr.value) tt.value = Math.round(num(sh.value) * num(pr.value) * 100) / 100; };
+    sh.oninput = upd; pr.oninput = upd;
+  },
+  validate: p => (num(p.total_amount) <= 0 ? 'الإجمالي يجب أن يكون أكبر من صفر' : null),
+  decorate: rows => rows.map(r => ({ ...r, paid: paidForSub(r.id), remaining: num(r.total_amount) - paidForSub(r.id) })),
+  rowActions: row => [
+    { label: 'سداد', icon: 'plus', title: 'تسجيل سداد', onClick: r => openInvoiceForm({ subscription_id: r.id, customer_id: r.customer_id, amount: num(r.total_amount) - paidForSub(r.id) }) },
+    { label: 'كشف', icon: 'receipt', title: 'كشف حساب', onClick: r => openStatement('subscription', r.id) },
+    { label: 'واتساب', icon: 'message', title: 'رسالة واتساب', onClick: r => openWhatsApp(r.customer_id, r.id) }
+  ]
+};
+
+/* ---------------- الصكوك والسداد ---------------- */
+ENT.invoices = {
+  key: 'invoices', table: 'invoices', module: 'invoices', title: 'الصكوك والسداد', singular: 'صك', icon: 'receipt',
+  search: ['serial', 'customer_id', 'reference'],
+  defaultSort: { k: 'invoice_date', dir: -1 },
+  filters: [{ k: 'status', t: 'الحالة', options: [['approved', 'معتمد'], ['draft', 'مسودة'], ['cancelled', 'ملغي']] },
+            { k: 'invoice_type_id', t: 'النوع', options: () => [] },
+            { k: 'treasury_id', t: 'الخزينة', options: () => [] }],
+  columns: [
+    { k: 'serial', t: 'رقم الصك', cls: 'num' },
+    { k: 'invoice_date', t: 'التاريخ', type: 'date' },
+    { k: 'customer_id', t: 'العميل', ref: 'customers' },
+    { k: 'invoice_type_id', t: 'النوع', ref: 'invoice_types' },
+    { k: 'amount', t: 'المبلغ', type: 'money' },
+    { k: 'payment_method_id', t: 'طريقة الدفع', ref: 'payment_methods' },
+    { k: 'treasury_id', t: 'الخزينة', ref: 'treasuries' },
+    { k: 'status', t: 'الحالة', type: 'status' }
+  ],
+  fields: [
+    { k: 'customer_id', t: 'العميل', ref: 'customers', req: true },
+    { k: 'subscription_id', t: 'الاشتراك', ref: 'subscriptions', labelField: 'code' },
+    { k: 'invoice_type_id', t: 'نوع الصك', ref: 'invoice_types', req: true,
+      default: () => (S.db.invoice_types || []).find(t => t.kind === 'payment' && t.active !== false)?.id || null },
+    { k: 'amount', t: 'المبلغ', type: 'money', req: true },
+    { k: 'invoice_date', t: 'التاريخ', type: 'date', default: () => today(), req: true },
+    { k: 'payment_method_id', t: 'طريقة الدفع', ref: 'payment_methods', req: true,
+      default: () => (S.db.payment_methods || [])[0]?.id || null },
+    { k: 'treasury_id', t: 'الخزينة', ref: 'treasuries', req: true,
+      default: () => (S.db.treasuries || []).find(t => t.active !== false)?.id || null },
+    { k: 'reference', t: 'مرجع (شيك/تحويل)' },
+    { k: 'status', t: 'الحالة', type: 'select', options: [['approved', 'معتمد'], ['draft', 'مسودة']], default: 'approved' },
+    { k: 'notes', t: 'ملاحظات', type: 'textarea' }
+  ],
+  onFormMount(form) {
+    const sub = form.querySelector('[data-k="subscription_id"]'); if (!sub) return;
+    sub.onchange = () => {
+      const s = byId('subscriptions', sub.value); if (!s) return;
+      const c = form.querySelector('[data-k="customer_id"]'); if (c) c.value = s.customer_id;
+      const a = form.querySelector('[data-k="amount"]');
+      if (a && !a.value) a.value = Math.max(0, num(s.total_amount) - paidForSub(s.id));
+    };
+  },
+  rowActions: row => [
+    { label: 'طباعة', icon: 'printer', title: 'طباعة الصك', onClick: r => printInvoice(r.id) },
+    { label: 'كشف', icon: 'receipt', title: 'كشف حساب العميل', onClick: r => r.customer_id && openStatement('customer', r.customer_id) }
+  ]
+};
+
+/* ---------------- المصروفات ---------------- */
+ENT.expenses = {
+  key: 'expenses', table: 'expenses', module: 'expenses', title: 'المصروفات', singular: 'مصروف', icon: '💸',
+  search: ['serial', 'description'],
+  defaultSort: { k: 'expense_date', dir: -1 },
+  filters: [{ k: 'status', t: 'الحالة', options: [['approved', 'معتمد'], ['draft', 'مسودة'], ['cancelled', 'ملغي']] },
+            { k: 'expense_type_id', t: 'النوع', options: () => [] },
+            { k: 'group_id', t: 'المجموعة', options: () => [] }],
+  columns: [
+    { k: 'serial', t: 'رقم المصروف', cls: 'num' },
+    { k: 'expense_date', t: 'التاريخ', type: 'date' },
+    { k: 'expense_type_id', t: 'النوع', ref: 'expense_types' },
+    { k: 'description', t: 'الوصف' },
+    { k: 'supplier_id', t: 'المورد', ref: 'suppliers' },
+    { k: 'group_id', t: 'المجموعة', ref: 'groups' },
+    { k: 'amount', t: 'المبلغ', type: 'money' },
+    { k: 'treasury_id', t: 'الخزينة', ref: 'treasuries' },
+    { k: 'status', t: 'الحالة', type: 'status' }
+  ],
+  fields: [
+    { k: 'expense_type_id', t: 'نوع المصروف', ref: 'expense_types', req: true },
+    { k: 'amount', t: 'المبلغ', type: 'money', req: true },
+    { k: 'expense_date', t: 'التاريخ', type: 'date', default: () => today(), req: true },
+    { k: 'treasury_id', t: 'الخزينة', ref: 'treasuries', req: true,
+      default: () => (S.db.treasuries || []).find(t => t.active !== false)?.id || null },
+    { k: 'supplier_id', t: 'المورد', ref: 'suppliers' },
+    { k: 'group_id', t: 'المجموعة', ref: 'groups' },
+    { k: 'description', t: 'الوصف', full: true },
+    { k: 'status', t: 'الحالة', type: 'select', options: [['approved', 'معتمد'], ['draft', 'مسودة']], default: 'approved' }
+  ]
+};
+
+/* ---------------- الخزائن ---------------- */
+ENT.treasuries = {
+  key: 'treasuries', table: 'treasuries', module: 'treasuries', title: 'الخزائن', singular: 'خزينة', icon: '🏦',
+  search: ['name'],
+  filters: [{ k: 'active', t: 'الحالة', options: [[true, 'نشط'], [false, 'موقوف']] }],
+  columns: [
+    { k: 'name', t: 'الخزينة' },
+    { k: 'keeper_id', t: 'المسؤول', ref: 'keepers' },
+    { k: 'opening_balance', t: 'رصيد افتتاحي', type: 'money' },
+    { k: 'balance', t: 'الرصيد الحالي', type: 'money' },
+    { k: 'active', t: 'الحالة', type: 'active' }
+  ],
+  fields: [
+    { k: 'name', t: 'اسم الخزينة', req: true },
+    { k: 'keeper_id', t: 'المسؤول عن الخزينة', ref: 'keepers', req: true },
+    { k: 'opening_balance', t: 'الرصيد الافتتاحي', type: 'money', default: 0 },
+    { k: 'notes', t: 'ملاحظات', type: 'textarea' },
+    { k: 'active', t: 'نشطة', type: 'checkbox', default: true }
+  ],
+  decorate: rows => rows.map(r => ({ ...r, balance: treasuryBalance(r.id) })),
+  rowActions: row => [{ label: 'تحويل', icon: 'transfer', title: 'تحويل من/إلى هذه الخزينة', onClick: r => openTransferForm({ from_treasury_id: r.id }) }]
+};
+
+ENT.transfers = {
+  key: 'transfers', table: 'transfers', module: 'treasuries', title: 'التحويلات', singular: 'تحويل', icon: '⇄',
+  search: ['serial', 'notes'],
+  defaultSort: { k: 'transfer_date', dir: -1 },
+  columns: [
+    { k: 'serial', t: 'الرقم', cls: 'num' },
+    { k: 'transfer_date', t: 'التاريخ', type: 'date' },
+    { k: 'from_treasury_id', t: 'من خزينة', ref: 'treasuries' },
+    { k: 'to_treasury_id', t: 'إلى خزينة', ref: 'treasuries' },
+    { k: 'amount', t: 'المبلغ', type: 'money' },
+    { k: 'status', t: 'الحالة', type: 'status' }
+  ],
+  fields: [
+    { k: 'from_treasury_id', t: 'من خزينة', ref: 'treasuries', req: true },
+    { k: 'to_treasury_id', t: 'إلى خزينة', ref: 'treasuries', req: true },
+    { k: 'amount', t: 'المبلغ', type: 'money', req: true },
+    { k: 'transfer_date', t: 'التاريخ', type: 'date', default: () => today(), req: true },
+    { k: 'notes', t: 'ملاحظات', type: 'textarea' },
+    { k: 'status', t: 'الحالة', type: 'select', options: [['approved', 'معتمد'], ['draft', 'مسودة']], default: 'approved' }
+  ],
+  validate: p => (p.from_treasury_id === p.to_treasury_id ? 'لا يمكن التحويل إلى نفس الخزينة' : null)
+};
+
+/* ---------------- المواشي ---------------- */
+ENT.animals = {
+  key: 'animals', table: 'animals', module: 'animals', title: 'المواشي', singular: 'رأس', icon: '🐄',
+  search: ['code', 'notes'],
+  defaultSort: { k: 'created_at', dir: -1 },
+  filters: [{ k: 'species_id', t: 'النوع', options: () => [] }, { k: 'group_id', t: 'المجموعة', options: () => [] },
+            { k: 'status', t: 'الحالة', options: [['available', 'متاح'], ['sold', 'مباع'], ['dead', 'نافق']] }],
+  columns: [
+    { k: 'code', t: 'الكود', cls: 'num' },
+    { k: 'species_id', t: 'الصنف', ref: 'species' },
+    { k: 'animal_type_id', t: 'النوع', ref: 'animal_types' },
+    { k: 'group_id', t: 'المجموعة', ref: 'groups' },
+    { k: 'weight', t: 'الوزن (كجم)', type: 'num' },
+    { k: 'purchase_price', t: 'سعر الشراء', type: 'money' },
+    { k: 'supplier_id', t: 'المورد', ref: 'suppliers' },
+    { k: 'status', t: 'الحالة', type: 'status' }
+  ],
+  fields: [
+    { k: 'species_id', t: 'الصنف', ref: 'species', req: true },
+    { k: 'animal_type_id', t: 'النوع', ref: 'animal_types', req: true },
+    { k: 'group_id', t: 'المجموعة', ref: 'groups' },
+    { k: 'weight', t: 'الوزن (كجم)', type: 'num' },
+    { k: 'purchase_price', t: 'سعر الشراء', type: 'money', default: 0 },
+    { k: 'purchase_date', t: 'تاريخ الشراء', type: 'date', default: () => today() },
+    { k: 'supplier_id', t: 'المورد', ref: 'suppliers' },
+    { k: 'status', t: 'الحالة', type: 'select', options: [['available', 'متاح'], ['sold', 'مباع'], ['dead', 'نافق']], default: 'available' },
+    { k: 'notes', t: 'ملاحظات', type: 'textarea' }
+  ]
+};
+
+/* ---------------- المجموعات ---------------- */
+ENT.groups = {
+  key: 'groups', table: 'groups', module: 'groups', title: 'المجموعات', singular: 'مجموعة', icon: '🏷️',
+  search: ['name', 'code'],
+  filters: [{ k: 'active', t: 'الحالة', options: [[true, 'نشط'], [false, 'موقوف']] }],
+  columns: [
+    { k: 'name', t: 'المجموعة' }, { k: 'code', t: 'الكود', cls: 'num' },
+    { k: 'species_id', t: 'الصنف', ref: 'species' },
+    { k: 'heads', t: 'عدد الرؤوس', type: 'num' },
+    { k: 'subs', t: 'عدد الاشتراكات', type: 'num' },
+    { k: 'active', t: 'الحالة', type: 'active' }
+  ],
+  fields: [
+    { k: 'name', t: 'اسم المجموعة', req: true },
+    { k: 'code', t: 'الكود' },
+    { k: 'species_id', t: 'الصنف', ref: 'species' },
+    { k: 'notes', t: 'ملاحظات', type: 'textarea' },
+    { k: 'active', t: 'نشط', type: 'checkbox', default: true }
+  ],
+  decorate: rows => rows.map(r => ({
+    ...r,
+    heads: (S.db.animals || []).filter(a => a.group_id === r.id).length,
+    subs: (S.db.subscriptions || []).filter(s => s.group_id === r.id && s.status !== 'cancelled').length
+  }))
+};
+
+/* ---------------- الموردين والشركاء ---------------- */
+ENT.suppliers = {
+  key: 'suppliers', table: 'suppliers', module: 'suppliers', title: 'الموردين', singular: 'مورد', icon: '🚚',
+  search: ['name', 'phone'],
+  columns: [
+    { k: 'name', t: 'المورد' }, { k: 'phone', t: 'الهاتف', cls: 'num' },
+    { k: 'purchases', t: 'إجمالي المشتريات', type: 'money' }, { k: 'active', t: 'الحالة', type: 'active' }
+  ],
+  fields: [
+    { k: 'name', t: 'اسم المورد', req: true }, { k: 'phone', t: 'الهاتف', type: 'tel' },
+    { k: 'address', t: 'العنوان', full: true }, { k: 'notes', t: 'ملاحظات', type: 'textarea' },
+    { k: 'active', t: 'نشط', type: 'checkbox', default: true }
+  ],
+  decorate: rows => rows.map(r => ({ ...r,
+    purchases: (S.db.animals || []).filter(a => a.supplier_id === r.id).reduce((s, a) => s + num(a.purchase_price), 0)
+      + (S.db.expenses || []).filter(e => e.supplier_id === r.id && e.status === 'approved').reduce((s, e) => s + num(e.amount), 0) }))
+};
+
+ENT.partners = {
+  key: 'partners', table: 'partners', module: 'partners', title: 'الشركاء', singular: 'شريك', icon: '🤝',
+  search: ['name', 'phone'],
+  columns: [
+    { k: 'name', t: 'الشريك' }, { k: 'phone', t: 'الهاتف', cls: 'num' },
+    { k: 'share_percent', t: 'نسبة المشاركة', cls: 'num', render: r => int(r.share_percent) + ' %' },
+    { k: 'active', t: 'الحالة', type: 'active' }
+  ],
+  fields: [
+    { k: 'name', t: 'اسم الشريك', req: true }, { k: 'phone', t: 'الهاتف', type: 'tel' },
+    { k: 'share_percent', t: 'نسبة المشاركة %', type: 'num', default: 0 },
+    { k: 'notes', t: 'ملاحظات', type: 'textarea' },
+    { k: 'active', t: 'نشط', type: 'checkbox', default: true }
+  ]
+};
+
+/* ---------------- البيانات الأساسية (تصنيفات) ---------------- */
+ENT.species = {
+  key: 'species', table: 'species', module: 'refs', title: 'أصناف المواشي', singular: 'صنف', icon: '🐑',
+  search: ['name'],
+  columns: [{ k: 'name', t: 'الصنف' }, { k: 'types', t: 'عدد الأنواع', type: 'num' }, { k: 'active', t: 'الحالة', type: 'active' }],
+  fields: [{ k: 'name', t: 'اسم الصنف', req: true }, { k: 'sort_order', t: 'الترتيب', type: 'num', default: 100 },
+    { k: 'active', t: 'نشط', type: 'checkbox', default: true }],
+  decorate: rows => rows.map(r => ({ ...r, types: (S.db.animal_types || []).filter(t => t.species_id === r.id).length }))
+};
+ENT.animal_types = {
+  key: 'animal_types', table: 'animal_types', module: 'refs', title: 'أنواع المواشي', singular: 'نوع', icon: '🏷️',
+  search: ['name'],
+  filters: [{ k: 'species_id', t: 'الصنف', options: () => [] }],
+  columns: [{ k: 'name', t: 'النوع' }, { k: 'species_id', t: 'الصنف', ref: 'species' },
+    { k: 'default_price', t: 'السعر الافتراضي', type: 'money' }, { k: 'active', t: 'الحالة', type: 'active' }],
+  fields: [{ k: 'species_id', t: 'الصنف', ref: 'species', req: true }, { k: 'name', t: 'اسم النوع', req: true },
+    { k: 'default_price', t: 'السعر الافتراضي', type: 'money', default: 0 },
+    { k: 'sort_order', t: 'الترتيب', type: 'num', default: 100 },
+    { k: 'active', t: 'نشط', type: 'checkbox', default: true }]
+};
+ENT.categories = {
+  key: 'categories', table: 'categories', module: 'refs', title: 'التصنيفات', singular: 'تصنيف', icon: '🗂️',
+  search: ['name'],
+  columns: [{ k: 'name', t: 'التصنيف' }, { k: 'parent_id', t: 'التصنيف الرئيسي', ref: 'categories' },
+    { k: 'active', t: 'الحالة', type: 'active' }],
+  fields: [{ k: 'name', t: 'اسم التصنيف', req: true },
+    { k: 'parent_id', t: 'التصنيف الرئيسي (اتركه فارغًا للرئيسي)', ref: 'categories' },
+    { k: 'sort_order', t: 'الترتيب', type: 'num', default: 100 },
+    { k: 'notes', t: 'ملاحظات', type: 'textarea' },
+    { k: 'active', t: 'نشط', type: 'checkbox', default: true }]
+};
+ENT.share_systems = {
+  key: 'share_systems', table: 'share_systems', module: 'refs', title: 'أنظمة النصيب', singular: 'نظام نصيب', icon: '➗',
+  search: ['name'],
+  columns: [{ k: 'name', t: 'النظام' }, { k: 'parts', t: 'عدد الأجزاء', type: 'num' }, { k: 'active', t: 'الحالة', type: 'active' }],
+  fields: [{ k: 'name', t: 'اسم النظام', req: true, placeholder: 'السبع، الربع، السدس…' },
+    { k: 'parts', t: 'عدد الأجزاء', type: 'num', req: true },
+    { k: 'notes', t: 'ملاحظات', type: 'textarea' },
+    { k: 'active', t: 'نشط', type: 'checkbox', default: true }]
+};
+ENT.invoice_types = {
+  key: 'invoice_types', table: 'invoice_types', module: 'refs', title: 'أنواع الفواتير', singular: 'نوع فاتورة', icon: '📄',
+  search: ['name'],
+  columns: [{ k: 'name', t: 'النوع' }, { k: 'kind', t: 'الطبيعة', render: r => ({ payment: 'سداد', receipt: 'استلام', other: 'أخرى' })[r.kind] || r.kind },
+    { k: 'affects_treasury', t: 'تؤثر على الخزينة', render: r => r.affects_treasury ? 'نعم' : 'لا' }, { k: 'active', t: 'الحالة', type: 'active' }],
+  fields: [{ k: 'name', t: 'اسم النوع', req: true },
+    { k: 'kind', t: 'الطبيعة', type: 'select', options: [['payment', 'سداد'], ['receipt', 'استلام'], ['other', 'أخرى']], default: 'payment' },
+    { k: 'affects_treasury', t: 'تؤثر على الخزينة', type: 'checkbox', default: true },
+    { k: 'active', t: 'نشط', type: 'checkbox', default: true }]
+};
+ENT.expense_types = {
+  key: 'expense_types', table: 'expense_types', module: 'refs', title: 'أنواع المصروفات', singular: 'نوع مصروف', icon: '🧮',
+  search: ['name'],
+  columns: [{ k: 'name', t: 'النوع' }, { k: 'active', t: 'الحالة', type: 'active' }],
+  fields: [{ k: 'name', t: 'اسم النوع', req: true }, { k: 'sort_order', t: 'الترتيب', type: 'num', default: 100 },
+    { k: 'active', t: 'نشط', type: 'checkbox', default: true }]
+};
+ENT.payment_methods = {
+  key: 'payment_methods', table: 'payment_methods', module: 'refs', title: 'طرق الدفع', singular: 'طريقة دفع', icon: '💳',
+  search: ['name'],
+  columns: [{ k: 'name', t: 'الطريقة' }, { k: 'needs_reference', t: 'تحتاج مرجعًا', render: r => r.needs_reference ? 'نعم' : 'لا' },
+    { k: 'active', t: 'الحالة', type: 'active' }],
+  fields: [{ k: 'name', t: 'اسم الطريقة', req: true }, { k: 'needs_reference', t: 'تحتاج رقم مرجع', type: 'checkbox', default: false },
+    { k: 'active', t: 'نشط', type: 'checkbox', default: true }]
+};
+ENT.keepers = {
+  key: 'keepers', table: 'keepers', module: 'refs', title: 'مسؤولو الخزائن', singular: 'مسؤول خزينة', icon: '🔑',
+  search: ['name', 'phone'],
+  columns: [{ k: 'name', t: 'المسؤول' }, { k: 'phone', t: 'الهاتف', cls: 'num' },
+    { k: 'treasuries', t: 'الخزائن', type: 'num' }, { k: 'active', t: 'الحالة', type: 'active' }],
+  fields: [{ k: 'name', t: 'الاسم', req: true }, { k: 'phone', t: 'الهاتف', type: 'tel' },
+    { k: 'notes', t: 'ملاحظات', type: 'textarea' }, { k: 'active', t: 'نشط', type: 'checkbox', default: true }],
+  decorate: rows => rows.map(r => ({ ...r, treasuries: (S.db.treasuries || []).filter(t => t.keeper_id === r.id).length }))
+};
+/* ============================================================
+   pages1.js — لوحة التحكم، التصنيفات، التقارير
+   ============================================================ */
+const view = () => $('#view');
+const pageTitle = (t, crumb) => { $('#page-title').textContent = t; $('#page-crumb').textContent = crumb || ''; };
+
+/* ------------------------------ لوحة التحكم ------------------------------ */
+function pageDashboard() {
+  pageTitle('لوحة التحكم', 'نظرة عامة على النشاط');
+  const subs = (S.db.subscriptions || []).filter(s => s.status !== 'cancelled');
+  const inv = approvedInvoices();
+  const totalSubs = subs.reduce((a, s) => a + num(s.total_amount), 0);
+  const collected = inv.reduce((a, i) => a + num(i.amount), 0);
+  const remaining = totalSubs - collected;
+  const expenses = (S.db.expenses || []).filter(e => e.status === 'approved').reduce((a, e) => a + num(e.amount), 0);
+  const cash = (S.db.treasuries || []).reduce((a, t) => a + treasuryBalance(t.id), 0);
+  const customers = (S.db.customers || []).filter(c => c.active !== false);
+  const heads = (S.db.animals || []).filter(a => a.status === 'available');
+
+  const months = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i);
+    months.push({ key: d.toISOString().slice(0, 7), label: d.toLocaleDateString('ar-EG', { month: 'short' }) });
+  }
+  const monthSum = (rows, dateField) => months.map(m => rows
+    .filter(r => String(r[dateField] || '').slice(0, 7) === m.key).reduce((a, r) => a + num(r.amount), 0));
+  const inSeries = monthSum(inv, 'invoice_date');
+  const exSeries = monthSum((S.db.expenses || []).filter(e => e.status === 'approved'), 'expense_date');
+  const maxV = Math.max(1, ...inSeries, ...exSeries);
+
+  const debtors = customers.map(c => {
+    const sub = subscribedForCustomer(c.id), paid = paidForCustomer(c.id);
+    return { ...c, sub, paid, rem: sub - paid };
+  }).filter(c => c.rem > 0.5).sort((a, b) => b.rem - a.rem).slice(0, 6);
+
+  const recent = inv.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 6);
+  const treasuries = (S.db.treasuries || []).filter(t => t.active !== false);
+
+  view().innerHTML = `
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="kpi accent"><div class="lbl">إجمالي الاشتراكات</div><div class="kpi-num">${money(totalSubs)} <small>${esc(CUR())}</small></div>
+      <div class="sub">${int(subs.length)} اشتراك — ${int(customers.length)} عميل</div><div class="spark"></div></div>
+    <div class="kpi"><div class="lbl">المحصّل</div><div class="kpi-num">${money(collected)} <small>${esc(CUR())}</small></div>
+      <div class="sub">${int(inv.length)} صك معتمد</div></div>
+    <div class="kpi gold"><div class="lbl">المتبقي على العملاء</div><div class="kpi-num">${money(remaining)} <small>${esc(CUR())}</small></div>
+      <div class="sub">${int(debtors.length)} عميل عليهم متبقي</div></div>
+    <div class="kpi"><div class="lbl">المصروفات المعتمدة</div><div class="kpi-num">${money(expenses)} <small>${esc(CUR())}</small></div>
+      <div class="sub">${int((S.db.expenses || []).filter(e => e.status === 'approved').length)} مصروف</div></div>
+  </div>
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="kpi"><div class="lbl">أرصدة الخزائن</div><div class="kpi-num">${money(cash)} <small>${esc(CUR())}</small></div>
+      <div class="sub">${int(treasuries.length)} خزينة نشطة</div></div>
+    <div class="kpi"><div class="lbl">رؤوس متاحة</div><div class="kpi-num">${int(heads.length)}</div>
+      <div class="sub">${int((S.db.animals || []).length)} رأس مسجل</div></div>
+    <div class="kpi"><div class="lbl">نسبة التحصيل</div><div class="kpi-num">${totalSubs ? Math.round(collected / totalSubs * 100) : 0}<small>%</small></div>
+      <div class="progress" style="margin-top:8px"><i style="width:${totalSubs ? Math.min(100, collected / totalSubs * 100) : 0}%"></i></div></div>
+    <div class="kpi"><div class="lbl">مجموعات نشطة</div><div class="kpi-num">${int((S.db.groups || []).filter(g => g.active !== false).length)}</div>
+      <div class="sub">${int((S.db.suppliers || []).length)} مورد — ${int((S.db.partners || []).length)} شريك</div></div>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">التحصيل والمصروفات — آخر ٦ أشهر<span class="more" data-go="reports">عرض الكل</span></div>
+      <div class="legend" style="margin-bottom:6px"><span><i style="background:var(--navy)"></i>تحصيل</span><span><i style="background:var(--gold)"></i>مصروفات</span></div>
+      <div class="bar-chart">${months.map((m, i) => `
+        <div class="bar-col">
+          <div style="display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center">
+            <div class="bar" style="height:${Math.max(3, inSeries[i] / maxV * 130)}px" title="${money(inSeries[i])}"></div>
+            <div class="bar gold" style="height:${Math.max(3, exSeries[i] / maxV * 130)}px" title="${money(exSeries[i])}"></div>
+          </div><span>${esc(m.label)}</span></div>`).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="card-title">أكبر المتبقيات<span class="more" data-go="customers">عرض الكل</span></div>
+      ${debtors.length ? debtors.map(d => `<div class="list-row"><div class="av">${esc(d.name.slice(0, 1))}</div>
+        <div><div>${esc(d.name)}</div><div class="small muted">${esc(d.phone || '—')}</div></div>
+        <div class="end"><b style="direction:ltr">${money(d.rem)}</b><div class="small muted">${esc(CUR())}</div></div></div>`).join('')
+      : '<div class="empty">لا توجد متبقيات — تحصيل كامل</div>'}
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card pad0"><div class="card-title" style="padding:16px 18px 0;margin-bottom:8px">آخر الصكوك<span class="more" data-go="invoices">عرض الكل</span></div>
+      ${recent.length ? `<div class="tbl-wrap" style="border:none;box-shadow:none"><table class="tbl" style="min-width:0">
+        <thead><tr><th>الصك</th><th>العميل</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
+        <tbody>${recent.map(i => `<tr><td class="num">${esc(i.serial || '—')}</td><td>${esc(nameOf('customers', i.customer_id))}</td>
+          <td class="num">${money(i.amount)}</td><td>${fmtDate(i.invoice_date)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="empty">لا توجد صكوك بعد</div>'}
+    </div>
+    <div class="card"><div class="card-title">أرصدة الخزائن<span class="more" data-go="treasuries">عرض الكل</span></div>
+      ${treasuries.map(t => `<div class="list-row"><div class="av">${esc((nameOf('keepers', t.keeper_id) || 'خ').slice(0, 1))}</div>
+        <div><div>${esc(t.name)}</div><div class="small muted">${esc(nameOf('keepers', t.keeper_id))}</div></div>
+        <div class="end"><b style="direction:ltr">${money(treasuryBalance(t.id))}</b></div></div>`).join('') || '<div class="empty">لا توجد خزائن</div>'}
+    </div>
+  </div>`;
+
+  $$('[data-go]', view()).forEach(el => el.onclick = () => go(el.dataset.go));
+}
+
+/* ------------------------------ التصنيفات ------------------------------ */
+const REF_TABS = ['species', 'animal_types', 'categories', 'share_systems', 'invoice_types',
+  'expense_types', 'payment_methods', 'keepers'];
+
+function pageRefs() {
+  pageTitle('التصنيفات والبيانات الأساسية', 'كل قائمة هنا قابلة للإضافة والتعديل — وتظهر فورًا في كل الشاشات');
+  const st = S.query.refs = S.query.refs || { tab: 'species' };
+  view().innerHTML = `<div class="tabs">${REF_TABS.map(k => {
+    const e = ENT[k];
+    return `<div class="tab ${st.tab === k ? 'active' : ''}" data-tab="${k}">${esc(e.title)}</div>`;
+  }).join('')}</div><div id="ref-body"></div>`;
+  $$('.tab', view()).forEach(t => t.onclick = () => { st.tab = t.dataset.tab; pageRefs(); });
+  const cfg = ENT[st.tab];
+  if (!can('refs', 'view')) { $('#ref-body').innerHTML = '<div class="card empty">لا تملك صلاحية عرض التصنيفات</div>'; return; }
+  crudPage(cfg, $('#ref-body'));
+}
+
+/* ------------------------------ التقارير ------------------------------ */
+function pageReports() {
+  pageTitle('التقارير', 'تحصيل، متبقيات، مصروفات، خزائن، كشف حساب');
+  const tabs = [['collect', 'التحصيل الشهري'], ['subs', 'الاشتراكات والمتبقي'], ['exp', 'المصروفات'],
+    ['cash', 'الخزائن'], ['aging', 'أعمار الديون'], ['statement', 'كشف حساب عميل']];
+  const st = S.query.reports = S.query.reports || { tab: 'collect' };
+  view().innerHTML = `<div class="tabs">${tabs.map(([k, t]) => `<div class="tab ${st.tab === k ? 'active' : ''}" data-tab="${k}">${t}</div>`).join('')}</div>
+    <div class="toolbar"><div class="sep"></div>
+      <button class="btn ghost sm" id="rep-exp">${icon('upload', 16)} تصدير Excel</button>
+      <button class="btn ghost sm" id="rep-prn">${icon('printer', 16)} طباعة</button></div>
+    <div id="rep-body"></div>`;
+  $$('.tab', view()).forEach(t => t.onclick = () => { st.tab = t.dataset.tab; pageReports(); });
+
+  const body = $('#rep-body');
+  const money2 = v => money(v) + ' ' + CUR();
+
+  if (st.tab === 'collect') {
+    const inv = approvedInvoices();
+    const map = {};
+    inv.forEach(i => { const k = String(i.invoice_date || '').slice(0, 7); map[k] = map[k] || { m: k, count: 0, amount: 0 }; map[k].count++; map[k].amount += num(i.amount); });
+    const rows = Object.values(map).sort((a, b) => b.m.localeCompare(a.m));
+    body.innerHTML = tableHTML({ columns: [{ k: 'm', t: 'الشهر', cls: 'num' }, { k: 'count', t: 'عدد الصكوك', type: 'num' },
+      { k: 'amount', t: 'الإجمالي', type: 'money' }] }, rows, { actions: false }) +
+      `<div class="doc totals"><div>إجمالي التحصيل<b>${money2(inv.reduce((a, i) => a + num(i.amount), 0))}</b></div></div>`;
+    bindRepExport('التحصيل الشهري', [{ k: 'm', t: 'الشهر' }, { k: 'count', t: 'عدد الصكوك' }, { k: 'amount', t: 'الإجمالي' }], rows);
+  }
+
+  if (st.tab === 'subs') {
+    const rows = (S.db.subscriptions || []).filter(s => s.status !== 'cancelled').map(s => ({
+      code: s.code, customer: nameOf('customers', s.customer_id), group: nameOf('groups', s.group_id),
+      total: num(s.total_amount), paid: paidForSub(s.id), rem: num(s.total_amount) - paidForSub(s.id), status: s.status
+    })).sort((a, b) => b.rem - a.rem);
+    const cols = [{ k: 'code', t: 'الكود', cls: 'num' }, { k: 'customer', t: 'العميل' }, { k: 'group', t: 'المجموعة' },
+      { k: 'total', t: 'الإجمالي', type: 'money' }, { k: 'paid', t: 'المسدد', type: 'money' }, { k: 'rem', t: 'المتبقي', type: 'money' }];
+    body.innerHTML = tableHTML({ columns: cols }, rows, { actions: false }) +
+      `<div class="doc totals"><div>الإجمالي<b>${money2(rows.reduce((a, r) => a + r.total, 0))}</b></div>
+       <div>المسدد<b>${money2(rows.reduce((a, r) => a + r.paid, 0))}</b></div>
+       <div>المتبقي<b>${money2(rows.reduce((a, r) => a + r.rem, 0))}</b></div></div>`;
+    bindRepExport('الاشتراكات والمتبقي', cols, rows);
+  }
+
+  if (st.tab === 'exp') {
+    const rows = (S.db.expenses || []).filter(e => e.status === 'approved').map(e => ({
+      serial: e.serial, date: e.expense_date, type: nameOf('expense_types', e.expense_type_id),
+      supplier: nameOf('suppliers', e.supplier_id), group: nameOf('groups', e.group_id),
+      amount: num(e.amount), treasury: nameOf('treasuries', e.treasury_id) }));
+    const byType = {};
+    rows.forEach(r => { byType[r.type] = (byType[r.type] || 0) + r.amount; });
+    const cols = [{ k: 'serial', t: 'الرقم', cls: 'num' }, { k: 'date', t: 'التاريخ', type: 'date' }, { k: 'type', t: 'النوع' },
+      { k: 'supplier', t: 'المورد' }, { k: 'group', t: 'المجموعة' }, { k: 'amount', t: 'المبلغ', type: 'money' }];
+    body.innerHTML = `<div class="grid g3" style="margin-bottom:14px">${Object.entries(byType).sort((a, b) => b[1] - a[1]).slice(0, 6)
+      .map(([k, v]) => `<div class="kpi"><div class="lbl">${esc(k)}</div><div class="kpi-num">${money(v)}</div></div>`).join('')}</div>` +
+      tableHTML({ columns: cols }, rows, { actions: false }) +
+      `<div class="doc totals"><div>إجمالي المصروفات<b>${money2(rows.reduce((a, r) => a + r.amount, 0))}</b></div></div>`;
+    bindRepExport('المصروفات', cols, rows);
+  }
+
+  if (st.tab === 'cash') {
+    const rows = (S.db.treasuries || []).map(t => {
+      const inn = approvedInvoices().filter(i => i.treasury_id === t.id).reduce((a, i) => a + num(i.amount), 0);
+      const out = (S.db.expenses || []).filter(e => e.status === 'approved' && e.treasury_id === t.id).reduce((a, e) => a + num(e.amount), 0);
+      return { name: t.name, keeper: nameOf('keepers', t.keeper_id), opening: num(t.opening_balance),
+        inn, out, balance: treasuryBalance(t.id) };
+    });
+    const cols = [{ k: 'name', t: 'الخزينة' }, { k: 'keeper', t: 'المسؤول' }, { k: 'opening', t: 'رصيد افتتاحي', type: 'money' },
+      { k: 'inn', t: 'الوارد', type: 'money' }, { k: 'out', t: 'المنصرف', type: 'money' }, { k: 'balance', t: 'الرصيد', type: 'money' }];
+    body.innerHTML = tableHTML({ columns: cols }, rows, { actions: false }) +
+      `<div class="doc totals"><div>إجمالي الأرصدة<b>${money2(rows.reduce((a, r) => a + r.balance, 0))}</b></div></div>`;
+    bindRepExport('الخزائن', cols, rows);
+  }
+
+  if (st.tab === 'aging') {
+    const now = new Date();
+    const rows = (S.db.subscriptions || []).filter(s => s.status !== 'cancelled').map(s => {
+      const rem = num(s.total_amount) - paidForSub(s.id);
+      const days = Math.floor((now - new Date(s.start_date || s.created_at)) / 86400000);
+      return { customer: nameOf('customers', s.customer_id), phone: byId('customers', s.customer_id)?.phone || '',
+        start: s.start_date, days, total: num(s.total_amount), paid: paidForSub(s.id), rem };
+    }).filter(r => r.rem > 0.5).sort((a, b) => b.days - a.days);
+    const bucket = d => d <= 30 ? '٠–٣٠ يوم' : d <= 60 ? '٣١–٦٠' : d <= 90 ? '٦١–٩٠' : 'أكثر من ٩٠';
+    const cols = [{ k: 'customer', t: 'العميل' }, { k: 'phone', t: 'الهاتف', cls: 'num' }, { k: 'start', t: 'البداية', type: 'date' },
+      { k: 'days', t: 'عدد الأيام', type: 'num' }, { k: 'rem', t: 'المتبقي', type: 'money' }];
+    body.innerHTML = `<div class="grid g4" style="margin-bottom:14px">${['٠–٣٠ يوم', '٣١–٦٠', '٦١–٩٠', 'أكثر من ٩٠'].map(b =>
+      `<div class="kpi"><div class="lbl">${b}</div><div class="kpi-num">${money(rows.filter(r => bucket(r.days) === b).reduce((a, r) => a + r.rem, 0))}</div></div>`).join('')}</div>`
+      + tableHTML({ columns: cols }, rows, { actions: false });
+    bindRepExport('أعمار الديون', cols, rows);
+  }
+
+  if (st.tab === 'statement') {
+    const opts = (S.db.customers || []).filter(c => c.active !== false)
+      .map(c => `<option value="${esc(c.id)}">${esc(c.name)} — ${esc(c.phone || '')}</option>`).join('');
+    body.innerHTML = `<div class="card"><div class="card-title">اختر العميل لعرض كشف الحساب</div>
+      <div class="toolbar"><select class="input" id="st-cust" style="min-width:280px"><option value="">— اختر عميلًا —</option>${opts}</select>
+      <button class="btn gold sm" id="st-open">عرض الكشف</button></div>
+      <p class="hint">يُفتح الكشف بصيغة قابلة للطباعة والتنزيل PDF والمشاركة عبر واتساب.</p></div>`;
+    $('#st-open', body).onclick = () => { const v = $('#st-cust', body).value; if (v) openStatement('customer', v); };
+  }
+
+  function bindRepExport(title, cols, rows) {
+    $('#rep-exp', view()).onclick = () => exportExcel({ title, columns: cols, key: title }, rows);
+    $('#rep-prn', view()).onclick = () => printRows(title, { columns: cols }, rows);
+  }
+}
+/* ============================================================
+   pages2.js — كشوف الحساب، واتساب، الصك، التحويل، الطباعة
+   ============================================================ */
+function normalizePhone(p) {
+  let s = String(p || '').replace(/[^\d+]/g, '').replace(/^\+/, '');
+  if (!s) return '';
+  if (s.startsWith('00')) s = s.slice(2);
+  if (s.startsWith('20')) return s;
+  if (s.startsWith('0')) return '20' + s.slice(1);
+  if (s.length === 10 && s.startsWith('1')) return '20' + s;
+  return s;
+}
+
+function statementData(kind, id) {
+  const out = { kind, customer: null, subs: [], invoices: [] };
+  if (kind === 'customer') {
+    out.customer = byId('customers', id);
+    out.subs = (S.db.subscriptions || []).filter(s => s.customer_id === id && s.status !== 'cancelled');
+    out.invoices = approvedInvoices().filter(i => i.customer_id === id)
+      .sort((a, b) => String(a.invoice_date).localeCompare(String(b.invoice_date)));
+  } else {
+    const sub = byId('subscriptions', id);
+    out.sub = sub;
+    out.customer = byId('customers', sub?.customer_id);
+    out.subs = sub ? [sub] : [];
+    out.invoices = approvedInvoices().filter(i => i.subscription_id === id)
+      .sort((a, b) => String(a.invoice_date).localeCompare(String(b.invoice_date)));
+  }
+  out.total = out.subs.reduce((a, s) => a + num(s.total_amount), 0);
+  out.paid = out.invoices.reduce((a, i) => a + num(i.amount), 0);
+  out.remaining = out.total - out.paid;
+  return out;
+}
+
+function statementHTML(d, opts = {}) {
+  const c = d.customer || {};
+  const org = S.settings.org || {};
+  const rows = d.invoices.map(i => `<tr><td class="num">${esc(i.serial || '—')}</td><td>${fmtDate(i.invoice_date)}</td>
+    <td>${esc(nameOf('invoice_types', i.invoice_type_id))}</td><td>${esc(nameOf('payment_methods', i.payment_method_id))}</td>
+    <td>${esc(nameOf('treasuries', i.treasury_id))}</td><td class="num">${money(i.amount)}</td></tr>`).join('');
+  const subRows = d.subs.map(s => `<tr><td class="num">${esc(s.code || '—')}</td><td>${esc(nameOf('groups', s.group_id))}</td>
+    <td>${esc(nameOf('share_systems', s.share_system_id))} × ${int(s.shares)}</td>
+    <td>${fmtDate(s.start_date)}</td><td class="num">${money(s.total_amount)}</td>
+    <td class="num">${money(num(s.total_amount) - paidForSub(s.id))}</td></tr>`).join('');
+  return `${docHeaderHTML('كشف حساب عميل', opts.title || '')}
+    <div class="kv" style="margin-bottom:16px;grid-template-columns:auto 1fr auto 1fr;column-gap:22px;row-gap:7px">
+      <dt>العميل</dt><dd>${esc(c.name || '—')}</dd>
+      <dt>الكود</dt><dd class="num">${esc(c.code || '—')}</dd>
+      <dt>الهاتف</dt><dd class="num">${esc(c.phone || '—')}</dd>
+      <dt>التصنيف</dt><dd>${esc(nameOf('categories', c.category_id))}</dd>
+      <dt>تاريخ الكشف</dt><dd>${fmtDate(today())}</dd>
+    </div>
+    ${d.subs.length ? `<h3 style="font-size:14px;margin:8px 0">الاشتراكات</h3>
+    <table><thead><tr><th>الكود</th><th>المجموعة</th><th>النصيب</th><th>البداية</th><th>الإجمالي</th><th>المتبقي</th></tr></thead><tbody>${subRows}</tbody></table>` : ''}
+    <h3 style="font-size:14px;margin:16px 0 8px">الحركات والسداد</h3>
+    <table><thead><tr><th>رقم الصك</th><th>التاريخ</th><th>النوع</th><th>طريقة الدفع</th><th>الخزينة</th><th>المبلغ</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="6" style="text-align:center;color:#888">لا توجد حركات</td></tr>'}</tbody></table>
+    <div class="totals">
+      <div>إجمالي الاشتراك<b>${money(d.total)} ${esc(CUR())}</b></div>
+      <div>المسدد<b>${money(d.paid)} ${esc(CUR())}</b></div>
+      <div>المتبقي<b>${money(d.remaining)} ${esc(CUR())}</b></div>
+    </div>
+    <div class="sign"><div>توقيع العميل</div><div>${esc(org.name || '')}</div></div>`;
+}
+
+function openStatement(kind, id) {
+  const d = statementData(kind, id);
+  if (!d.customer) return toast('لم يتم العثور على العميل', 'err');
+  const title = kind === 'subscription' ? 'اشتراك ' + (d.sub?.code || '') : '';
+  modal({
+    title: 'كشف حساب — ' + (d.customer.name || ''),
+    wide: true,
+    body: `<div id="stmt-doc" class="doc" style="border:none;box-shadow:none;padding:0">${statementHTML(d, { title })}</div>`,
+    footer: `<button class="btn gold" id="stmt-print">${icon('printer', 16)} طباعة / حفظ PDF</button>
+      <button class="btn ghost" id="stmt-wa">${icon('message', 16)} واتساب</button>
+      <button class="btn ghost" id="stmt-close">إغلاق</button>`,
+    onMount(root) {
+      $('#stmt-close', root).onclick = closeModal;
+      $('#stmt-print', root).onclick = () => printHTML(statementHTML(d, { title }), 'كشف حساب — ' + d.customer.name);
+      $('#stmt-wa', root).onclick = () => { closeModal(); openWhatsApp(d.customer.id, d.sub?.id); };
+    }
+  });
+}
+
+/* ------------------------------ واتساب ------------------------------ */
+function waMessage(customer, d) {
+  const tpl = S.settings.whatsapp?.template ||
+    'السلام عليكم {الاسم}،\nإجمالي اشتراكك: {الإجمالي} {العملة}\nالمسدد: {المسدد} {العملة}\nالمتبقي: {المتبقي} {العملة}\nشكرًا لتعاملكم معنا.';
+  return tpl
+    .replace(/\{الاسم\}/g, customer.name || '')
+    .replace(/\{الإجمالي\}/g, money(d.total))
+    .replace(/\{المسدد\}/g, money(d.paid))
+    .replace(/\{المتبقي\}/g, money(d.remaining))
+    .replace(/\{العملة\}/g, CUR())
+    .replace(/\{التاريخ\}/g, fmtDate(today()))
+    .replace(/\{الكود\}/g, customer.code || '')
+    .replace(/\{المجموعة\}/g, d.subs.map(s => nameOf('groups', s.group_id)).join('، '));
+}
+
+function openWhatsApp(customerId, subId) {
+  const customer = byId('customers', customerId);
+  if (!customer) return toast('لم يتم العثور على العميل', 'err');
+  const d = statementData(subId ? 'subscription' : 'customer', subId || customerId);
+  const text = waMessage(customer, d);
+  const phone = normalizePhone(customer.phone);
+  modal({
+    title: 'رسالة واتساب — ' + customer.name,
+    wide: true,
+    body: `<div class="grid g2">
+      <div>
+        <div class="field"><label>رقم الواتساب</label><input class="input" id="wa-phone" dir="ltr" value="${esc(phone)}" placeholder="20xxxxxxxxxx"></div>
+        <div class="field"><label>نص الرسالة (يمكن تعديله قبل الإرسال)</label>
+          <textarea class="input" id="wa-text" style="min-height:190px">${esc(text)}</textarea></div>
+        <div class="hint">عدّل النص كما تريد، ثم اضغط «فتح المحادثة». ستُفتح محادثة العميل والرسالة مكتوبة في المربع — <b>أنت من يضغط إرسال</b>.</div>
+      </div>
+      <div>
+        <div class="card" style="background:#faf7f0"><div class="card-title" style="font-size:13px">ملخص الحساب</div>
+          <dl class="kv"><dt>الإجمالي</dt><dd>${money(d.total)} ${esc(CUR())}</dd>
+          <dt>المسدد</dt><dd>${money(d.paid)} ${esc(CUR())}</dd>
+          <dt>المتبقي</dt><dd style="color:#a63a2f">${money(d.remaining)} ${esc(CUR())}</dd>
+          <dt>عدد الاشتراكات</dt><dd>${int(d.subs.length)}</dd></dl></div>
+        <div class="card" style="margin-top:10px"><div class="card-title" style="font-size:13px">معاينة الرسالة</div>
+          <div id="wa-preview" style="white-space:pre-wrap;font-size:13px;line-height:1.9;color:#334">${esc(text)}</div></div>
+      </div></div>`,
+    footer: `<button class="btn gold" id="wa-open">فتح المحادثة في واتساب</button>
+      <button class="btn ghost" id="wa-copy">نسخ النص</button>
+      <button class="btn ghost" id="wa-pdf">${icon('printer', 16)} كشف PDF</button>
+      <button class="btn ghost" id="wa-close">إغلاق</button>`,
+    onMount(root) {
+      const ta = $('#wa-text', root);
+      ta.oninput = () => { $('#wa-preview', root).textContent = ta.value; };
+      $('#wa-close', root).onclick = closeModal;
+      $('#wa-copy', root).onclick = async () => {
+        try { await navigator.clipboard.writeText(ta.value); toast('تم نسخ النص'); }
+        catch { ta.select(); document.execCommand('copy'); toast('تم نسخ النص'); }
+      };
+      $('#wa-pdf', root).onclick = () => printHTML(statementHTML(d, {}), 'كشف حساب — ' + customer.name);
+      $('#wa-open', root).onclick = () => {
+        const p = normalizePhone($('#wa-phone', root).value);
+        if (!p) return toast('أدخل رقم الواتساب أولًا', 'err');
+        const url = 'https://wa.me/' + p + '?text=' + encodeURIComponent(ta.value);
+        window.open(url, '_blank', 'noopener');
+        toast('فُتحت المحادثة — راجع الرسالة واضغط إرسال بنفسك', 'info');
+      };
+    }
+  });
+}
+
+/* ------------------------------ صك جديد ------------------------------ */
+function openInvoiceForm(preset = {}) {
+  openForm(ENT.invoices, null, rerender, preset);
+}
+function openTransferForm(preset = {}) {
+  openForm(ENT.transfers, null, rerender, preset);
+}
+
+function printInvoice(id) {
+  const i = byId('invoices', id); if (!i) return;
+  const c = byId('customers', i.customer_id) || {};
+  const inner = `${docHeaderHTML('صك مالي', i.serial || '')}
+    <div class="kv" style="margin:14px 0">
+      <dt>رقم الصك</dt><dd class="num">${esc(i.serial || '—')}</dd>
+      <dt>التاريخ</dt><dd>${fmtDate(i.invoice_date)}</dd>
+      <dt>العميل</dt><dd>${esc(c.name || '—')}</dd>
+      <dt>الهاتف</dt><dd class="num">${esc(c.phone || '—')}</dd>
+      <dt>نوع الصك</dt><dd>${esc(nameOf('invoice_types', i.invoice_type_id))}</dd>
+      <dt>طريقة الدفع</dt><dd>${esc(nameOf('payment_methods', i.payment_method_id))}</dd>
+      <dt>الخزينة</dt><dd>${esc(nameOf('treasuries', i.treasury_id))}</dd>
+      ${i.reference ? `<dt>المرجع</dt><dd>${esc(i.reference)}</dd>` : ''}
+      ${i.notes ? `<dt>ملاحظات</dt><dd>${esc(i.notes)}</dd>` : ''}
+    </div>
+    <table><thead><tr><th>البيان</th><th>المبلغ</th></tr></thead><tbody>
+      <tr><td>${esc(nameOf('invoice_types', i.invoice_type_id))} — ${esc(c.name || '')}</td><td class="num">${money(i.amount)} ${esc(CUR())}</td></tr>
+      <tr><td><b>الإجمالي</b></td><td class="num"><b>${money(i.amount)} ${esc(CUR())}</b></td></tr></tbody></table>
+    <div class="sign"><div>توقيع المستلم</div><div>توقيع أمين الخزينة</div></div>`;
+  printHTML(inner, 'صك ' + (i.serial || ''));
+}
+/* ============================================================
+   pages3.js — المستخدمون، الأدوار والصلاحيات، سجل النشاط، الإعدادات
+   ============================================================ */
+const ACTIONS = [['view', 'مشاهدة'], ['add', 'إضافة'], ['edit', 'تعديل'], ['delete', 'حذف/إلغاء'],
+  ['import', 'استيراد'], ['export', 'تصدير'], ['print', 'طباعة'], ['approve', 'اعتماد']];
+
+function pageUsers() {
+  pageTitle('إدارة المستخدمين', 'حسابات مستقلة، أدوار، وتعطيل فوري');
+  if (!can('users', 'view')) return view().innerHTML = '<div class="card empty">لا تملك صلاحية عرض المستخدمين</div>';
+  const rows = (S.db.profiles || []).map(p => ({ ...p, role: nameOf('roles', p.role_id) }));
+  const cols = [{ k: 'full_name', t: 'الاسم' }, { k: 'email', t: 'البريد', cls: 'num' }, { k: 'role', t: 'الدور' },
+    { k: 'status', t: 'الحالة', render: r => r.status === 'active' ? '<span class="tag ok">نشط</span>' : '<span class="tag bad">موقوف</span>' },
+    { k: 'last_login', t: 'آخر دخول', type: 'datetime' }];
+  view().innerHTML = `<div class="toolbar"><div class="sep"></div>
+    ${can('users', 'add') && S.mode === 'cloud' ? `<button class="btn gold sm" id="u-create">${icon('plus', 16)} إنشاء مستخدم بكلمة مرور</button>` : ''}
+    <button class="btn ghost sm" id="u-refresh">${icon('refresh', 16)} تحديث</button></div>
+    <div id="u-tbl"></div>
+    <div class="card" style="margin-top:14px">
+      <div class="card-title">كيف يعمل إضافة المستخدمين؟</div>
+      <ol class="small muted" style="margin:0;padding-inline-start:18px;line-height:2">
+        <li><b>إنشاء مستخدم:</b> اكتب الاسم والبريد وكلمة المرور والدور، واضغط «إنشاء» — الحساب جاهز فورًا ويمكنك تسليم البيانات للشخص.</li>
+        <li><b>كلمة المرور:</b> أنت وحدك من يضعها ويغيّرها، من أيقونة المفتاح بجانب المستخدم. لا يوجد تغيير ذاتي للمستخدم داخل الموقع.</li>
+        <li>أي حساب يمكن تعطيله أو تغيير دوره أو تخصيص صلاحياته في أي وقت، وكل شيء يُسجَّل في سجل النشاط.</li>
+      </ol>
+      ${S.profile && S.profile.is_owner ? `<p class="hint" style="margin:10px 0 0">كلمات المرور التي تضعها تُحفظ كنص مقروء لتراها أنت فقط وتنسخها وتغيّرها — حسابك هو المفتاح لها، فلا تشاركه. لا يراها أي مستخدم آخر ولا تُكتب في سجل النشاط.</p>` : ''}</div>`;
+  const draw = () => {
+    $('#u-tbl').innerHTML = tableHTML({ module: 'users', columns: cols, canDelete: false }, rows);
+    $$('#u-tbl tbody tr').forEach(tr => {
+      const p = rows.find(r => r.id === tr.dataset.id); if (!p) return;
+      $$('button[data-act]', tr).forEach(b => b.onclick = async e => {
+        e.stopPropagation();
+        if (b.dataset.act === 'edit') editUser(p);
+        if (b.dataset.act === 'del') { /* لا حذف للحسابات */ }
+      });
+    });
+    // أزرار إضافية لكل صف
+    $$('#u-tbl tbody tr').forEach(tr => {
+      const p = rows.find(r => r.id === tr.dataset.id); if (!p) return;
+      const cell = tr.querySelector('.actions'); if (!cell) return;
+      if (can('users', 'edit')) {
+        cell.insertAdjacentHTML('afterbegin',
+          `${S.profile && S.profile.is_owner ? `<button class="btn icon" data-x="show" title="كشف كلمة المرور">${icon('eye', 16)}</button>` : ''}
+           <button class="btn icon" data-x="pass" title="تعيين كلمة مرور">${icon('key', 16)}</button>
+           <button class="btn icon" data-x="perm" title="صلاحيات مخصصة">${icon('lock', 16)}</button>
+           <button class="btn icon" data-x="toggle" title="${p.status === 'active' ? 'تعطيل' : 'إعادة تفعيل'}">${p.status === 'active' ? icon('pause', 16) : icon('play', 16)}</button>`);
+        const showBtn = cell.querySelector('[data-x="show"]');
+        if (showBtn) showBtn.onclick = () => showPasswordModal(p);
+        cell.querySelector('[data-x="pass"]').onclick = () => setPasswordModal(p);
+        cell.querySelector('[data-x="perm"]').onclick = () => openUserPerms(p);
+        cell.querySelector('[data-x="toggle"]').onclick = async () => {
+          const next = p.status === 'active' ? 'disabled' : 'active';
+          const ok = await confirmBox(next === 'disabled' ? `تعطيل حساب ${p.full_name}؟ لن يستطيع الدخول.` : `إعادة تفعيل ${p.full_name}؟`, next === 'disabled' ? 'تعطيل' : 'تفعيل');
+          if (!ok) return;
+          try { await DB.update('profiles', p.id, { status: next }); toast('تم التحديث'); pageUsers(); }
+          catch (err) { toast(err.message, 'err'); }
+        };
+      }
+    });
+  };
+  draw();
+  const rf = $('#u-refresh'); if (rf) rf.onclick = async () => {
+    await DB.loadAll(); pageUsers();
+  };
+  const createBtn = $('#u-create'); if (createBtn) createBtn.onclick = createUserModal;
+}
+
+function editUser(p) {
+  const roles = (S.db.roles || []).map(r => `<option value="${esc(r.id)}" ${r.id === p.role_id ? 'selected' : ''}>${esc(r.name)}</option>`).join('');
+  modal({
+    title: 'تعديل المستخدم — ' + p.full_name,
+    body: `<div class="field"><label>الاسم</label><input class="input" id="eu-name" value="${esc(p.full_name)}"></div>
+      <div class="field"><label>الهاتف</label><input class="input" id="eu-phone" dir="ltr" value="${esc(p.phone || '')}"></div>
+      <div class="field"><label>الدور</label><select class="input" id="eu-role">${roles}</select></div>
+      <div class="hint">تغيير الدور يطبّق صلاحيات الدور الجديد فورًا.</div>`,
+    footer: `<button class="btn gold" id="eu-save">حفظ</button><button class="btn ghost" id="eu-cancel">إلغاء</button>`,
+    onMount(root) {
+      $('#eu-cancel', root).onclick = closeModal;
+      $('#eu-save', root).onclick = async () => {
+        try {
+          await DB.update('profiles', p.id, {
+            full_name: $('#eu-name', root).value.trim(), phone: $('#eu-phone', root).value.trim(),
+            role_id: $('#eu-role', root).value });
+          closeModal(); toast('تم الحفظ'); pageUsers();
+        } catch (e) { toast(e.message, 'err'); }
+      };
+    }
+  });
+}
+
+function permMatrixHTML(modules, granted) {
+  return `<div style="overflow:auto"><table class="tbl matrix"><thead><tr><th>الإدارة</th>${ACTIONS.map(a => `<th>${a[1]}</th>`).join('')}<th>الكل</th></tr></thead>
+    <tbody>${modules.map(m => `<tr data-mod="${esc(m.code)}"><td>${esc(m.name)}</td>
+      ${ACTIONS.map(a => `<td><input type="checkbox" data-a="${a[0]}" ${granted(m.code, a[0]) ? 'checked' : ''}></td>`).join('')}
+      <td><input type="checkbox" data-all="1"></td></tr>`).join('')}</tbody></table></div>`;
+}
+function bindMatrix(root) {
+  $$('tr[data-mod]', root).forEach(tr => {
+    const boxes = $$('input[data-a]', tr);
+    const all = tr.querySelector('input[data-all]');
+    all.checked = boxes.every(b => b.checked);
+    all.onchange = () => boxes.forEach(b => b.checked = all.checked);
+    boxes.forEach(b => b.onchange = () => { all.checked = boxes.every(x => x.checked); });
+  });
+}
+function readMatrix(root) {
+  const out = [];
+  $$('tr[data-mod]', root).forEach(tr => {
+    $$('input[data-a]', tr).forEach(b => { if (b.checked) out.push({ module: tr.dataset.mod, action: b.dataset.a }); });
+  });
+  return out;
+}
+
+function pageRoles() {
+  pageTitle('الأدوار والصلاحيات', 'صلاحيات تفصيلية لكل إدارة — تُفرض في قاعدة البيانات لا في الأزرار فقط');
+  if (!can('roles', 'view')) return view().innerHTML = '<div class="card empty">لا تملك صلاحية عرض الأدوار</div>';
+  const rows = (S.db.roles || []).map(r => ({ ...r, members: (S.db.profiles || []).filter(p => p.role_id === r.id).length }));
+  view().innerHTML = `<div class="toolbar"><div class="sep"></div>
+    ${can('roles', 'edit') ? `<button class="btn gold sm" id="r-add">${icon('plus', 16)} دور جديد</button>` : ''}</div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>الدور</th><th>الوصف</th><th>المستخدمون</th><th>النوع</th><th></th></tr></thead>
+    <tbody>${rows.map(r => `<tr data-id="${esc(r.id)}"><td><b>${esc(r.name)}</b></td><td class="muted">${esc(r.description || '—')}</td>
+      <td class="num">${int(r.members)}</td><td>${r.is_system ? '<span class="tag mute">أساسي</span>' : '<span class="tag info">مخصص</span>'}</td>
+      <td><div class="actions"><button class="btn ghost sm" data-perm="${esc(r.id)}">الصلاحيات</button>
+      ${can('roles', 'edit') ? `<button class="btn icon" data-edit="${esc(r.id)}" title="تعديل">${icon('edit', 16)}</button>` : ''}
+      ${can('roles', 'delete') && !r.is_system ? `<button class="btn icon" data-del="${esc(r.id)}" title="حذف">${icon('trash', 16)}</button>` : ''}</div></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="card" style="margin-top:14px"><div class="card-title">صلاحيات لكل مستخدم</div>
+      <p class="small muted" style="margin:0">بجانب صلاحيات الدور، يمكنك منح أو منع صلاحية محددة لمستخدم بعينه من صفحة «إدارة المستخدمين» بأيقونة القفل.
+      صلاحية المستخدم تتغلب على صلاحية الدور دائمًا.</p></div>`;
+  $$('[data-perm]', view()).forEach(b => b.onclick = () => openRolePerms(b.dataset.perm));
+  $$('[data-edit]', view()).forEach(b => b.onclick = () => editRole(rows.find(r => r.id === b.dataset.edit)));
+  $$('[data-del]', view()).forEach(b => b.onclick = async () => {
+    const r = rows.find(x => x.id === b.dataset.del);
+    if (!await confirmBox('حذف الدور «' + r.name + '»؟', 'حذف')) return;
+    try { await DB.remove('roles', r.id); toast('تم الحذف'); pageRoles(); } catch (e) { toast(e.message, 'err'); }
+  });
+  const add = $('#r-add'); if (add) add.onclick = () => editRole(null);
+}
+
+function editRole(role) {
+  modal({
+    title: role ? 'تعديل دور' : 'دور جديد',
+    body: `<div class="field"><label>اسم الدور</label><input class="input" id="er-name" value="${esc(role?.name || '')}"></div>
+      <div class="field"><label>الوصف</label><input class="input" id="er-desc" value="${esc(role?.description || '')}"></div>`,
+    footer: `<button class="btn gold" id="er-save">حفظ</button><button class="btn ghost" id="er-cancel">إلغاء</button>`,
+    onMount(root) {
+      $('#er-cancel', root).onclick = closeModal;
+      $('#er-save', root).onclick = async () => {
+        const name = $('#er-name', root).value.trim();
+        if (!name) return toast('أدخل اسم الدور', 'err');
+        try {
+          if (role) await DB.update('roles', role.id, { name, description: $('#er-desc', root).value.trim() });
+          else await DB.insert('roles', { name, description: $('#er-desc', root).value.trim(), is_system: false });
+          closeModal(); toast('تم الحفظ'); pageRoles();
+        } catch (e) { toast(e.message, 'err'); }
+      };
+    }
+  });
+}
+
+function openRolePerms(roleId) {
+  const role = byId('roles', roleId);
+  const granted = (m, a) => (S.db.role_permissions || []).some(r => r.role_id === roleId && r.module === m && r.action === a && r.allowed);
+  const modules = S.modules.length ? S.modules : (S.db.modules || []);
+  modal({
+    title: 'صلاحيات الدور — ' + (role?.name || ''),
+    wide: true,
+    body: permMatrixHTML(modules, granted) + '<div class="hint" style="margin-top:10px">«الكل» يحدد الصف بالكامل. الصلاحيات تُطبَّق فورًا بعد الحفظ وتُفرض على مستوى قاعدة البيانات.</div>',
+    footer: `<button class="btn gold" id="rp-save">حفظ الصلاحيات</button><button class="btn ghost" id="rp-cancel">إلغاء</button>`,
+    onMount(root) {
+      bindMatrix(root);
+      $('#rp-cancel', root).onclick = closeModal;
+      $('#rp-save', root).onclick = async () => {
+        const picked = readMatrix(root);
+        try {
+          if (S.mode === 'cloud') {
+            const { error } = await DB.sb.from(PHYS('role_permissions')).delete().eq('role_id', roleId);
+            if (error) throw new Error(error.message);
+            if (picked.length) {
+              const rows = picked.map(p => ({ role_id: roleId, module: p.module, action: p.action, allowed: true }));
+              const { error: e2 } = await DB.sb.from(PHYS('role_permissions')).insert(rows);
+              if (e2) throw new Error(e2.message);
+            }
+          }
+          S.db.role_permissions = (S.db.role_permissions || []).filter(r => r.role_id !== roleId)
+            .concat(picked.map(p => ({ role_id: roleId, module: p.module, action: p.action, allowed: true })));
+          if (S.profile?.role_id === roleId) await refreshPerms();
+          closeModal(); toast('تم حفظ الصلاحيات'); pageRoles();
+        } catch (e) { toast(e.message, 'err'); }
+      };
+    }
+  });
+}
+
+function openUserPerms(p) {
+  const granted = (m, a) => (S.db.user_permissions || []).some(r => r.user_id === p.id && r.module === m && r.action === a);
+  const modules = S.modules.length ? S.modules : (S.db.modules || []);
+  modal({
+    title: 'صلاحيات مخصصة — ' + p.full_name,
+    wide: true,
+    body: `<p class="small muted" style="margin-top:0">ما تحدده هنا يتغلب على صلاحيات الدور (${esc(nameOf('roles', p.role_id))}). أي خانة غير محددة تتبع الدور.</p>`
+      + permMatrixHTML(modules, granted),
+    footer: `<button class="btn gold" id="up-save">حفظ</button><button class="btn ghost" id="up-cancel">إلغاء</button>`,
+    onMount(root) {
+      bindMatrix(root);
+      $('#up-cancel', root).onclick = closeModal;
+      $('#up-save', root).onclick = async () => {
+        const picked = readMatrix(root);
+        try {
+          if (S.mode === 'cloud') {
+            const { error } = await DB.sb.from(PHYS('user_permissions')).delete().eq('user_id', p.id);
+            if (error) throw new Error(error.message);
+            if (picked.length) {
+              const { error: e2 } = await DB.sb.from(PHYS('user_permissions')).insert(picked.map(x => ({ user_id: p.id, module: x.module, action: x.action, allowed: true })));
+              if (e2) throw new Error(e2.message);
+            }
+          }
+          S.db.user_permissions = (S.db.user_permissions || []).filter(r => r.user_id !== p.id)
+            .concat(picked.map(x => ({ user_id: p.id, module: x.module, action: x.action, allowed: true })));
+          closeModal(); toast('تم الحفظ');
+        } catch (e) { toast(e.message, 'err'); }
+      };
+    }
+  });
+}
+
+
+/* -------------------- إنشاء مستخدم بكلمة مرور (بدون أي مفتاح سري) -------------------- */
+function createUserModal() {
+  if (S.mode !== 'cloud') return toast('إنشاء الحسابات يعمل بعد ربط Supabase', 'info');
+  const roles = (S.db.roles || []).map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
+  modal({
+    title: 'إنشاء مستخدم جديد',
+    body: `<div class="form-grid">
+        <div class="field"><label>الاسم</label><input class="input" id="cu-name" placeholder="اسم الموظف"></div>
+        <div class="field"><label>الدور</label><select class="input" id="cu-role">${roles}</select></div>
+        <div class="field full"><label>البريد الإلكتروني *</label><input class="input" id="cu-email" type="email" dir="ltr" placeholder="name@example.com"></div>
+        <div class="field full"><label>كلمة المرور *</label><input class="input" id="cu-pass" type="text" dir="ltr" placeholder="٦ أحرف على الأقل">
+          <div class="hint">اكتب كلمة المرور التي تريد تسليمها للشخص. ستظهر هنا مرة واحدة، فاحفظها قبل الإغلاق.</div></div>
+      </div>
+      <div id="cu-err" class="err hidden"></div>
+      <div id="cu-recover" class="hidden" style="margin-top:12px"></div>`,
+    footer: `<button class="btn gold" id="cu-save">إنشاء</button><button class="btn ghost" id="cu-cancel">إلغاء</button>`,
+    onMount(root) {
+      $('#cu-cancel', root).onclick = closeModal;
+      const err = m => { const e = $('#cu-err', root); e.textContent = m; e.classList.remove('hidden'); };
+      const clearErr = () => $('#cu-err', root).classList.add('hidden');
+
+      $('#cu-save', root).onclick = async () => {
+        clearErr();
+        $('#cu-recover', root).classList.add('hidden');
+        const name = $('#cu-name', root).value.trim();
+        const email = $('#cu-email', root).value.trim().toLowerCase();
+        const pass = $('#cu-pass', root).value;
+        const roleId = $('#cu-role', root).value;
+        if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('اكتب بريدًا إلكترونيًا صحيحًا');
+        if (pass.length < 6) return err('كلمة المرور لازم ٦ أحرف على الأقل');
+
+        const btn = $('#cu-save', root); btn.disabled = true; btn.textContent = 'جارٍ الإنشاء…';
+        const offerRetry = (msg) => {
+          $('#cu-recover', root).innerHTML = `<div class="card" style="background:#fbf1dc;border-color:#efdcb4">
+            <div class="small" style="margin-bottom:8px">${esc(msg)}</div>
+            <button class="btn sm gold" id="cu-retry">أعد المحاولة</button>
+            <div class="hint">لو تكرر الخطأ: الحساب موجود بلا دور، فاضغط «أعد المحاولة»، أو اقفله من هنا وأعد إنشاءه.</div></div>`;
+          $('#cu-retry', root).onclick = async () => {
+            try {
+              const patch = { full_name: name || email.split('@')[0], email, role_id: roleId, status: 'active', is_owner: false };
+              const row = (S.db.profiles || []).find(p => p.email === email);
+              if (row) await DB.update('profiles', row.id, patch);
+              else await DB.insert('profiles', { id: uid, ...patch });
+              await DB.loadAll(); closeModal(); toast('اكتمل تفعيل الحساب'); pageUsers();
+            } catch (e) { err(e.message); }
+          };
+        };
+
+        try {
+          // عميل منفصل تمامًا: لا يمسّ جلسة المدير الحالية
+          const tmp = window.supabase.createClient(window.APP_CONFIG.supabaseUrl, window.APP_CONFIG.supabaseAnonKey, {
+            auth: { storageKey: 'mw-signup-' + Date.now(), persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+          });
+          const { data, error } = await tmp.auth.signUp({
+            email, password: pass, options: { data: { full_name: name } }
+          });
+          if (error) {
+            const m = translateAuthError(error.message);
+            if (/مسجل بالفعل|already registered/i.test(error.message) || /مسجل بالفعل/.test(m)) {
+              err('هذا البريد له حساب بالفعل في المشروع. اقفل الحساب من مدير النظام أو غيّر بريدًا آخر، أو استخدم «تعيين كلمة مرور» إن كان الحساب لك.');
+              btn.disabled = false; btn.textContent = 'إنشاء';
+              return;
+            }
+            throw new Error(m);
+          }
+          if (!data || !data.user) {
+            throw new Error('تم إنشاء الحساب لكنه يحتاج تأكيد البريد. أغلق «تأكيد البريد» في Supabase (Authentication ← Providers ← Email) ثم أعد المحاولة.');
+          }
+          const uid = data.user.id;
+          if (data.session) { try { await tmp.auth.signOut(); } catch (e) {} }
+
+          try {
+            // المشروع فيه مُشغّل ينشئ صفًا بحالة «موقوف» عند التسجيل،
+            // فالتفعيل هنا تعديل على الصف الموجود، وإلا إنشاء صف جديد.
+            const patch = {
+              full_name: name || email.split('@')[0], email,
+              role_id: roleId, status: 'active', is_owner: false
+            };
+            const exists = (S.db.profiles || []).some(p => p.id === uid);
+            if (exists) {
+              await DB.update('profiles', uid, patch);
+            } else {
+              try { await DB.insert('profiles', { id: uid, ...patch }); }
+              catch (e3) {
+                if (/duplicate key|23505|already exists/i.test(e3.message)) await DB.update('profiles', uid, patch);
+                else throw e3;
+              }
+            }
+          } catch (e2) {
+            // الحساب أُنشئ لكن الصف لم يُكتب: نجعله قابلًا للاسترجاع بدعوة
+            err('أُنشئ الحساب لكن لم يُسجَّل دوره: ' + e2.message);
+            offerRetry('الحساب أُنشئ لكن لم يكتمل تفعيله. اضغط «أعد المحاولة» لكتابة الدور والحالة.');
+            btn.disabled = false; btn.textContent = 'إنشاء';
+            return;
+          }
+          let stored = false;
+          if (S.profile && S.profile.is_owner) {
+            try {
+              await DB.insert('credentials', { user_id: uid, password: pass, updated_by: S.user ? S.user.id : null });
+              stored = true;
+            } catch (eCred) { stored = false; }
+          }
+          await DB.loadAll();
+          closeModal();
+          showCreatedCard({ full_name: name || email.split('@')[0], email: email }, pass, stored);
+          pageUsers();
+        } catch (e) {
+          err(e.message);
+          btn.disabled = false; btn.textContent = 'إنشاء';
+        }
+      };
+    }
+  });
+}
+
+
+/* -------------------- تعيين كلمة مرور لمستخدم (عبر دالة Supabase) -------------------- */
+function mapFnError(msg) {
+  const m = String(msg || '');
+  if (/Failed to send a request|not found|404|non-2xx/i.test(m))
+    return 'خدمة تعيين كلمات المرور غير منشورة بعد في مشروع Supabase (الدالة admin-set-password). راجع مدير النظام.';
+  if (/not authorized|unauthorized|401/i.test(m)) return 'جلستك انتهت أو لا تملك صلاحية. سجّل الدخول من جديد.';
+  if (/forbidden|403|صلاحية/i.test(m)) return 'هذه العملية لمدير النظام فقط.';
+  if (/at least 6|password/i.test(m)) return 'كلمة المرور قصيرة (٦ أحرف على الأقل).';
+  return m;
+}
+
+async function setUserPassword(userId, password, record) {
+  if (!DB.sb || !DB.sb.functions) throw new Error('الاتصال بـ Supabase غير متاح');
+  const isOwner = !!(S.profile && S.profile.is_owner);
+  const { data, error } = await DB.sb.functions.invoke('admin-set-password', {
+    body: { user_id: userId, password: password, record: isOwner && record === true }
+  });
+  if (error) {
+    let msg = error.message;
+    try { const b = await error.context.json(); if (b && b.error) msg = b.error; } catch (e) {}
+    throw new Error(mapFnError(msg));
+  }
+  if (data && data.error) throw new Error(mapFnError(data.error));
+  return data || {};
+}
+
+function setPasswordModal(p) {
+  if (S.mode !== 'cloud') return toast('يعمل بعد ربط Supabase', 'info');
+  const owner = !!(S.profile && S.profile.is_owner);
+  const note = owner
+    ? 'تُحفظ في سجل كلمات المرور وتراها أنت وحدك من أيقونة العين في القائمة وقت ما تحب.'
+    : 'لن تُحفظ هنا، فاحفظها وسلّمها له قبل الإغلاق.';
+  modal({
+    title: 'تعيين كلمة مرور — ' + (p.full_name || p.email),
+    body: `<p class="small muted" style="margin-top:0">اكتب كلمة المرور التي تريد تسليمها لـ ${esc(p.full_name || p.email)}. ${note}</p>
+      <div class="field"><label>كلمة المرور الجديدة *</label><input class="input" id="sp-pass" type="text" dir="ltr" placeholder="٦ أحرف على الأقل"></div>
+      <div class="field"><label>تأكيد كلمة المرور *</label><input class="input" id="sp-pass2" type="text" dir="ltr"></div>
+      <div id="sp-err" class="err hidden"></div>`,
+    footer: `<button class="btn gold" id="sp-save">تعيين</button><button class="btn ghost" id="sp-cancel">إلغاء</button>`,
+    onMount(root) {
+      $('#sp-cancel', root).onclick = closeModal;
+      const err = m => { const e = $('#sp-err', root); e.textContent = m; e.classList.remove('hidden'); };
+      $('#sp-save', root).onclick = async () => {
+        const a = $('#sp-pass', root).value, b = $('#sp-pass2', root).value;
+        if (a.length < 6) return err('كلمة المرور لازم ٦ أحرف على الأقل');
+        if (a !== b) return err('كلمتا المرور غير متطابقتين');
+        const btn = $('#sp-save', root); btn.disabled = true; btn.textContent = 'جارٍ التعيين…';
+        try {
+          const isOwner = !!(S.profile && S.profile.is_owner);
+          const res = await setUserPassword(p.id, a, true);
+          const recorded = !!(res && res.recorded === true);
+          if (isOwner && recorded) {
+            // السجل يُكتب داخل الدالة؛ نحدّث الذاكرة لتعكس الحالة فورًا
+            S.db.credentials = (S.db.credentials || []).filter(c => c.user_id !== p.id)
+              .concat([{ user_id: p.id, password: a, updated_at: new Date().toISOString() }]);
+          }
+          closeModal();
+          if (!isOwner) toast('تم تعيين كلمة المرور');
+          else if (recorded) toast('تم تعيين كلمة المرور وحفظها في السجل');
+          else toast('تم تعيين كلمة المرور — لكن لم تُحفظ في السجل', 'warn');
+          pageUsers();
+        } catch (e) { err(e.message); btn.disabled = false; btn.textContent = 'تعيين'; }
+      };
+    }
+  });
+}
+
+
+/* -------------------- كشف كلمة المرور المخزّنة (للمالك فقط) -------------------- */
+function storedPassword(userId) {
+  const row = (S.db.credentials || []).find(c => c.user_id === userId);
+  return row ? row.password : null;
+}
+
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); toast('تم النسخ'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); ta.remove(); toast('تم النسخ');
+  }
+}
+
+function showPasswordModal(p) {
+  if (!S.profile || !S.profile.is_owner) return toast('هذه الشاشة لمالك النظام فقط', 'err');
+  const pass = storedPassword(p.id);
+  modal({
+    title: 'كلمة المرور — ' + (p.full_name || p.email),
+    body: pass
+      ? `<p class="small muted" style="margin-top:0">${esc(p.email || '')}</p>
+         <div style="display:flex;gap:8px;align-items:center">
+           <input class="input" id="pw-val" dir="ltr" value="${esc(pass)}" readonly style="font-family:monospace">
+           <button class="btn gold sm" id="pw-copy">نسخ</button>
+         </div>
+         <p class="hint">هذه الكلمة محفوظة كنص مقروء لأنك أنت من وضعها. لا يراها غيرك، وهي غير مكتوبة في سجل النشاط.</p>`
+      : `<div class="card" style="background:#fbf1dc;border-color:#efdcb4">
+           <div class="small">غير مسجّل — هذا الحساب أُنشئ قبل تفعيل السجل. حدّد باسورد جديد ليُحفظ هنا.</div>
+           <button class="btn sm gold" id="pw-set" style="margin-top:8px">حدّد باسورد جديد</button></div>`,
+    footer: `<button class="btn ghost" id="pw-close">إغلاق</button>`,
+    onMount(root) {
+      $('#pw-close', root).onclick = closeModal;
+      const cp = $('#pw-copy', root); if (cp) cp.onclick = () => copyText($('#pw-val', root).value);
+      const st = $('#pw-set', root); if (st) st.onclick = () => { closeModal(); setPasswordModal(p); };
+    }
+  });
+}
+
+function showCreatedCard(p, password, stored) {
+  modal({
+    title: 'تم إنشاء الحساب',
+    body: `<p class="small muted" style="margin-top:0">سلّم البيانات دي للشخص، واحتفظ بيها عندك.</p>
+      <div class="card" style="background:#faf7f0">
+        <dl class="kv"><dt>الاسم</dt><dd>${esc(p.full_name || '—')}</dd>
+        <dt>البريد</dt><dd dir="ltr" style="text-align:right">${esc(p.email || '')}</dd>
+        <dt>كلمة المرور</dt><dd dir="ltr" style="text-align:right;font-family:monospace">${esc(password)}</dd></dl>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn gold sm" id="cc-copy">نسخ البيانات</button>
+        <span class="hint" style="margin:0">${stored ? 'محفوظة أيضًا في سجل كلمات المرور، تقدر تكشفها من القائمة وقت ما تحب.' : 'احفظها الآن — سجل كلمات المرور غير مُجهَّز بعد (نفّذ mw_fix_5.sql) فمش هتقدر تكشفها لاحقًا.'}</span>
+      </div>`,
+    footer: `<button class="btn ghost" id="cc-close">إغلاق</button>`,
+    onMount(root) {
+      $('#cc-close', root).onclick = closeModal;
+      $('#cc-copy', root).onclick = () => copyText(`البريد: ${p.email}\nكلمة المرور: ${password}`);
+    }
+  });
+}
+/* ============================================================
+   pages4.js — سجل النشاط والإعدادات
+   ============================================================ */
+const TABLE_LABEL = { customers: 'العملاء', subscriptions: 'الاشتراكات', invoices: 'الصكوك', expenses: 'المصروفات',
+  transfers: 'التحويلات', treasuries: 'الخزائن', animals: 'المواشي', groups: 'المجموعات', suppliers: 'الموردين',
+  partners: 'الشركاء', species: 'أصناف المواشي', animal_types: 'أنواع المواشي', categories: 'التصنيفات',
+  share_systems: 'أنظمة النصيب', invoice_types: 'أنواع الفواتير', expense_types: 'أنواع المصروفات',
+  payment_methods: 'طرق الدفع', keepers: 'مسؤولو الخزائن', profiles: 'المستخدمون', roles: 'الأدوار' };
+const ACT_LABEL = { insert: ['إضافة', 'ok'], update: ['تعديل', 'warn'], delete: ['حذف', 'bad'] };
+
+function recordLabel(row) {
+  if (!row) return '—';
+  return row.serial || row.code || row.name || row.full_name || row.email || row.id;
+}
+
+function pageAudit() {
+  pageTitle('سجل النشاط', 'من أضاف، من عدّل، وماذا كان قبل وبعد');
+  if (!can('audit', 'view')) return view().innerHTML = '<div class="card empty">لا تملك صلاحية عرض سجل النشاط</div>';
+  const st = S.query.audit = S.query.audit || { table: '', action: '', q: '', from: '', to: '' };
+  const all = (S.db.audit_log || []).slice().sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  let rows = all;
+  if (st.table) rows = rows.filter(r => r.table_name === st.table);
+  if (st.action) rows = rows.filter(r => r.action === st.action);
+  if (st.q) rows = rows.filter(r => String(r.actor_name || '').includes(st.q) || String(recordLabel(r.after_data || r.before_data)).includes(st.q));
+  if (st.from) rows = rows.filter(r => String(r.ts).slice(0, 10) >= st.from);
+  if (st.to) rows = rows.filter(r => String(r.ts).slice(0, 10) <= st.to);
+
+  view().innerHTML = `<div class="toolbar">
+    <div class="search"><input class="input" id="a-q" placeholder="بحث بالمستخدم أو رقم السجل…" value="${esc(st.q)}"></div>
+    <select class="input" id="a-table"><option value="">كل الإدارات</option>
+      ${Object.entries(TABLE_LABEL).map(([k, v]) => `<option value="${k}" ${st.table === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <select class="input" id="a-act"><option value="">كل العمليات</option>
+      <option value="insert" ${st.action === 'insert' ? 'selected' : ''}>إضافة</option>
+      <option value="update" ${st.action === 'update' ? 'selected' : ''}>تعديل</option>
+      <option value="delete" ${st.action === 'delete' ? 'selected' : ''}>حذف</option></select>
+    <input class="input" id="a-from" type="date" value="${esc(st.from)}" title="من تاريخ">
+    <input class="input" id="a-to" type="date" value="${esc(st.to)}" title="إلى تاريخ">
+    <div class="sep"></div>
+    <button class="btn ghost sm" id="a-exp">${icon('upload', 16)} تصدير</button>
+    <button class="btn ghost sm" id="a-prn">${icon('printer', 16)} طباعة</button></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>الإدارة</th><th>السجل</th><th></th></tr></thead>
+    <tbody>${rows.slice(0, 300).map(r => {
+      const a = ACT_LABEL[r.action] || [r.action, 'mute'];
+      return `<tr data-aid="${esc(r.id)}"><td class="num">${fmtDateTime(r.ts)}</td><td>${esc(r.actor_name || r.actor_email || '—')}</td>
+        <td><span class="tag ${a[1]}">${a[0]}</span></td><td>${esc(TABLE_LABEL[r.table_name] || r.table_name)}</td>
+        <td>${esc(recordLabel(r.after_data || r.before_data))}</td>
+        <td><button class="btn ghost sm" data-view="${esc(r.id)}">تفاصيل</button></td></tr>`;
+    }).join('') || '<tr><td colspan="6"><div class="empty">لا توجد سجلات</div></td></tr>'}</tbody></table></div>
+    <div class="pager"><span>${int(rows.length)} سجل${rows.length > 300 ? ' — يُعرض أول ٣٠٠' : ''}</span></div>`;
+
+  const redraw = () => pageAudit();
+  $('#a-q').oninput = debounce(e => { st.q = e.target.value; redraw(); }, 260);
+  $('#a-table').onchange = e => { st.table = e.target.value; redraw(); };
+  $('#a-act').onchange = e => { st.action = e.target.value; redraw(); };
+  $('#a-from').onchange = e => { st.from = e.target.value; redraw(); };
+  $('#a-to').onchange = e => { st.to = e.target.value; redraw(); };
+  $('#a-exp').onclick = () => exportExcel({ title: 'سجل النشاط', key: 'audit', columns: [
+    { k: 'ts', t: 'الوقت', type: 'datetime' }, { k: 'actor_name', t: 'المستخدم' }, { k: 'action', t: 'العملية' },
+    { k: 'table_name', t: 'الإدارة' }, { k: 'record_id', t: 'معرف السجل' }] }, rows);
+  $('#a-prn').onclick = () => printRows('سجل النشاط', { columns: [
+    { k: 'ts', t: 'الوقت', type: 'datetime' }, { k: 'actor_name', t: 'المستخدم' }, { k: 'action', t: 'العملية' },
+    { k: 'table_name', t: 'الإدارة' }, { k: 'record_id', t: 'معرف السجل' }] }, rows.slice(0, 300));
+  $$('[data-view]', view()).forEach(b => b.onclick = () => auditDetail(b.dataset.view));
+}
+
+function auditDetail(id) {
+  const r = (S.db.audit_log || []).find(x => String(x.id) === String(id));
+  if (!r) return;
+  const before = r.before_data || {}, after = r.after_data || {};
+  const keys = Array.from(new Set([...Object.keys(before), ...Object.keys(after)]))
+    .filter(k => JSON.stringify(before[k]) !== JSON.stringify(after[k]) && k !== 'updated_at');
+  const fmt = v => v === null || v === undefined ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+  const rows = keys.map(k => `<tr><td>${esc(k)}</td><td class="muted">${esc(fmt(before[k]))}</td><td><b>${esc(fmt(after[k]))}</b></td></tr>`).join('');
+  modal({
+    title: 'تفاصيل العملية',
+    wide: true,
+    body: `<dl class="kv" style="margin-bottom:14px">
+        <dt>المستخدم</dt><dd>${esc(r.actor_name || '—')} ${r.actor_email ? '(' + esc(r.actor_email) + ')' : ''}</dd>
+        <dt>الوقت</dt><dd>${fmtDateTime(r.ts)}</dd>
+        <dt>الإدارة</dt><dd>${esc(TABLE_LABEL[r.table_name] || r.table_name)}</dd>
+        <dt>السجل</dt><dd>${esc(recordLabel(after.id ? after : before))}</dd></dl>
+      ${rows ? `<table class="tbl"><thead><tr><th>الحقل</th><th>قبل</th><th>بعد</th></tr></thead><tbody>${rows}</tbody></table>`
+      : '<p class="muted">لا توجد فروق مسجلة (إضافة أو حذف كامل).</p>'}`,
+    footer: `<button class="btn ghost" id="ad-close">إغلاق</button>`,
+    onMount(root) { $('#ad-close', root).onclick = closeModal; }
+  });
+}
+
+/* ------------------------------ الإعدادات ------------------------------ */
+function pageSettings() {
+  pageTitle('الإعدادات', 'بيانات المؤسسة، رسالة واتساب، الأمان');
+  if (!can('settings', 'view')) return view().innerHTML = '<div class="card empty">لا تملك صلاحية عرض الإعدادات</div>';
+  const org = S.settings.org || {};
+  const wa = S.settings.whatsapp || {};
+  view().innerHTML = `<div class="grid g2">
+    <div class="card"><div class="card-title">بيانات المؤسسة</div>
+      <div class="field"><label>اسم المؤسسة (يظهر تحت شعار MAWASHI وفي الطباعة)</label><input class="input" id="s-name" value="${esc(org.name || '')}"></div>
+      <div class="field"><label>الهاتف</label><input class="input" id="s-phone" dir="ltr" value="${esc(org.phone || '')}"></div>
+      <div class="field"><label>العملة</label><input class="input" id="s-cur" value="${esc(org.currency || 'ج.م')}"></div>
+      <button class="btn gold" id="s-save-org">حفظ البيانات</button></div>
+
+    ${can('settings', 'edit') ? `<div class="card"><div class="card-title">الهوية: الألوان والشعار</div>
+      <div class="form-grid">
+        <div class="field"><label>اللون الأساسي (الكحلي)</label>
+          <input class="input" type="color" id="th-primary" value="${brandColors().primary}" style="height:44px;padding:4px"></div>
+        <div class="field"><label>لون التمييز (الذهبي)</label>
+          <input class="input" type="color" id="th-accent" value="${brandColors().accent}" style="height:44px;padding:4px"></div>
+      </div>
+      <div class="field"><label>الشعار (PNG أو JPG — يُصغَّر تلقائيًا)</label>
+        <input type="file" id="th-logo" accept="image/png,image/jpeg,image/webp" style="display:none">
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn ghost" id="th-logo-pick" type="button">اختيار صورة الشعار</button>
+          <span class="small muted" id="th-logo-name">لا توجد صورة مختارة</span>
+        </div>
+        <div class="hint">يظهر في الشريط الجانبي وشاشة الدخول والطباعة وأيقونة المتصفح. أبعاده المثالية مربعة.</div></div>
+      <div style="display:flex;align-items:center;gap:10px;margin:6px 0 12px">
+        <div class="logo" style="width:44px;height:44px">${logoHTML()}</div>
+        <span class="small muted">المعاينة الحالية</span>
+        <button class="btn ghost sm" id="th-clear-logo">إزالة الشعار</button>
+      </div>
+      <div id="th-err" class="err hidden"></div>
+      <button class="btn gold" id="th-save">حفظ الهوية</button>
+      <button class="btn ghost" id="th-reset">رجّع الافتراضي</button>
+    </div>` : ''}
+
+    <div class="card"><div class="card-title">رسالة واتساب الافتراضية</div>
+      <div class="field"><label>النص (المتغيرات: {الاسم} {الإجمالي} {المسدد} {المتبقي} {العملة} {التاريخ} {الكود} {المجموعة})</label>
+        <textarea class="input" id="s-wa" style="min-height:170px">${esc(wa.template || '')}</textarea></div>
+      <button class="btn gold" id="s-save-wa">حفظ الرسالة</button>
+      <p class="hint">الرسالة تُجهَّز وتُفتح في واتساب فقط — الإرسال يدوي منك، ولا يُسجَّل شيء كمرسل تلقائيًا.</p></div>
+
+    <div class="card"><div class="card-title">الحسابات وكلمات المرور</div>
+      <p class="small muted" style="margin-top:0">كلمات المرور يضعها ويغيّرها مدير النظام فقط، من صفحة «إدارة المستخدمين» ← أيقونة المفتاح بجانب المستخدم. لا يوجد تغيير ذاتي لكلمة المرور أو الاسم داخل الموقع.</p>
+      ${can('users','view') ? '<button class="btn ghost" id="s-goto-users">الانتقال إلى إدارة المستخدمين</button>' : ''}</div>
+
+    <div class="card"><div class="card-title">النسخ الاحتياطي</div>
+      <p class="small muted">نزّل نسخة من كل بياناتك بصيغة JSON يمكن الاحتفاظ بها خارج الموقع.</p>
+      <button class="btn ghost" id="s-backup">${icon('download', 16)} تنزيل نسخة احتياطية</button>
+      <div class="divider"></div>
+      <dl class="kv"><dt>الإصدار</dt><dd>${esc(window.APP_CONFIG?.version || '1.0.0')}</dd>
+        <dt>مستخدم</dt><dd>${esc(S.profile?.full_name || '—')}</dd></dl></div>
+  </div>`;
+
+  $('#s-save-org').onclick = async () => {
+    try {
+      await DB.setSetting('org', { ...org, name: $('#s-name').value.trim(), phone: $('#s-phone').value.trim(), currency: $('#s-cur').value.trim() || 'ج.م' });
+      applyBranding(); toast('تم الحفظ');
+    } catch (e) { toast(e.message, 'err'); }
+  };
+  $('#s-save-wa').onclick = async () => {
+    try { await DB.setSetting('whatsapp', { template: $('#s-wa').value }); toast('تم حفظ الرسالة'); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+  const gotoUsers = $('#s-goto-users'); if (gotoUsers) gotoUsers.onclick = () => go('users');
+  $('#s-backup').onclick = () => {
+    const data = { exported_at: new Date().toISOString(), org: S.settings.org, tables: S.db };
+    downloadBlob(JSON.stringify(data, null, 2), 'mawashi-backup-' + today() + '.json', 'application/json');
+  };
+  // ------- الهوية -------
+  const thSave = $('#th-save');
+  if (thSave) {
+    let pendingLogo = brandColors().logo;   // data URL أو '' 
+    let logoChanged = false;
+    const thErr = m => { const e = $('#th-err'); e.textContent = m; e.classList.remove('hidden'); };
+    const clearErr = () => $('#th-err').classList.add('hidden');
+
+    const pick = $('#th-logo-pick');
+    if (pick) pick.onclick = () => $('#th-logo').click();
+    $('#th-logo').onchange = async e => {
+      const nm = $('#th-logo-name');
+      if (nm) nm.textContent = e.target.files && e.target.files[0] ? e.target.files[0].name : 'لا توجد صورة مختارة';
+      clearErr();
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        pendingLogo = await shrinkImage(f, 256);
+        logoChanged = true;
+        const prev = $('#th-logo').closest('.card').querySelector('.logo');
+        if (prev) prev.innerHTML = `<img src="${pendingLogo}" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff">`;
+      } catch (err) { thErr(err.message); e.target.value = ''; }
+    };
+    $('#th-clear-logo').onclick = () => { pendingLogo = ''; logoChanged = true; clearErr();
+      const prev = $('#th-logo').closest('.card').querySelector('.logo'); if (prev) prev.innerHTML = 'M';
+      const nm2 = $('#th-logo-name'); if (nm2) nm2.textContent = 'لا توجد صورة مختارة'; };
+
+    thSave.onclick = async () => {
+      clearErr();
+      const brand = { primary: $('#th-primary').value, accent: $('#th-accent').value };
+      if (logoChanged || pendingLogo) brand.logo = pendingLogo;
+      try {
+        await DB.setSetting('brand', brand);
+        applyTheme(); toast('تم حفظ الهوية');
+        pageSettings();
+      } catch (e) { thErr(e.message); }
+    };
+    $('#th-reset').onclick = async () => {
+      if (!await confirmBox('رجوع الألوان والشعار للوضع الافتراضي؟', 'رجّع الافتراضي')) return;
+      try {
+        await DB.setSetting('brand', {});
+        applyTheme(); toast('تم الرجوع للافتراضي'); pageSettings();
+      } catch (e) { toast(e.message, 'err'); }
+    };
+  }
+
+}
+/* ============================================================
+   main.js — التنقل والتشغيل وتسجيل الدخول
+   ============================================================ */
+const NAV = [
+  { group: '', items: [{ r: 'dashboard', t: 'لوحة التحكم', i: 'home' }] },
+  { group: 'العمليات', items: [
+    { r: 'customers', t: 'العملاء', i: 'users', mod: 'customers' },
+    { r: 'subscriptions', t: 'الاشتراكات', i: 'file', mod: 'subscriptions' },
+    { r: 'invoices', t: 'الصكوك والسداد', i: 'receipt', mod: 'invoices' },
+    { r: 'expenses', t: 'المصروفات', i: 'wallet', mod: 'expenses' },
+    { r: 'treasuries', t: 'الخزائن والتحويلات', i: 'vault', mod: 'treasuries' },
+    { r: 'animals', t: 'المواشي', i: 'tag', mod: 'animals' },
+    { r: 'groups', t: 'المجموعات', i: 'grid', mod: 'groups' }] },
+  { group: 'البيانات الأساسية', items: [
+    { r: 'refs', t: 'التصنيفات', i: 'grid', mod: 'refs' },
+    { r: 'suppliers', t: 'الموردين', i: 'truck', mod: 'suppliers' },
+    { r: 'partners', t: 'الشركاء', i: 'briefcase', mod: 'partners' }] },
+  { group: 'الإدارة', items: [
+    { r: 'reports', t: 'التقارير', i: 'chart', mod: 'reports' },
+    { r: 'users', t: 'إدارة المستخدمين', i: 'user', mod: 'users' },
+    { r: 'roles', t: 'الأدوار والصلاحيات', i: 'shield', mod: 'roles' },
+    { r: 'audit', t: 'سجل النشاط', i: 'clock', mod: 'audit' },
+    { r: 'settings', t: 'الإعدادات', i: 'settings', mod: 'settings' }] }
+];
+
+const ROUTES = {
+  dashboard: pageDashboard, customers: () => crudPage(ENT.customers, view()), subscriptions: () => crudPage(ENT.subscriptions, view()),
+  invoices: () => crudPage(ENT.invoices, view()), expenses: () => crudPage(ENT.expenses, view()),
+  treasuries: pageTreasuries, animals: () => crudPage(ENT.animals, view()), groups: () => crudPage(ENT.groups, view()),
+  refs: pageRefs, suppliers: () => crudPage(ENT.suppliers, view()), partners: () => crudPage(ENT.partners, view()),
+  reports: pageReports, users: pageUsers, roles: pageRoles, audit: pageAudit, settings: pageSettings
+};
+
+function pageTreasuries() {
+  pageTitle('الخزائن والتحويلات', 'أرصدة المسؤولين وحركة النقد بين الخزائن');
+  const st = S.query.treas = S.query.treas || { tab: 'treasuries' };
+  view().innerHTML = `<div class="tabs">
+    <div class="tab ${st.tab === 'treasuries' ? 'active' : ''}" data-tab="treasuries">الخزائن</div>
+    <div class="tab ${st.tab === 'transfers' ? 'active' : ''}" data-tab="transfers">التحويلات</div></div>
+    <div id="t-body"></div>`;
+  $$('.tab', view()).forEach(t => t.onclick = () => { st.tab = t.dataset.tab; pageTreasuries(); });
+  crudPage(ENT[st.tab], $('#t-body'));
+}
+
+function visible(r) { return !r.mod || can(r.mod, 'view'); }
+
+function renderNav() {
+  const nav = $('#nav');
+  nav.innerHTML = NAV.map(g => {
+    const items = g.items.filter(visible);
+    if (!items.length) return '';
+    return (g.group ? `<div class="nav-group">${esc(g.group)}</div>` : '') +
+      items.map(it => `<a class="nav-item ${S.route === it.r ? 'active' : ''}" data-r="${it.r}">
+        <span class="ic">${icon(it.i, 17)}</span><span>${esc(it.t)}</span></a>`).join('');
+  }).join('');
+  $$('.nav-item', nav).forEach(a => a.onclick = () => { go(a.dataset.r); $('#sidebar').classList.remove('open'); });
+}
+
+function go(route) {
+  if (!ROUTES[route]) route = 'dashboard';
+  const nav = NAV.flatMap(g => g.items).find(i => i.r === route);
+  if (nav?.mod && !can(nav.mod, 'view')) { toast('لا تملك صلاحية الوصول لهذه الصفحة', 'err'); route = 'dashboard'; }
+  S.route = route;
+  renderNav();
+  ROUTES[route]();
+  window.scrollTo({ top: 0 });
+  if (location.hash !== '#' + route) history.replaceState(null, '', '#' + route);
+}
+function rerender() { go(S.route); }
+
+function subtitleName() {
+  const org = S.settings.org || {};
+  const raw = String(org.name || window.APP_CONFIG?.orgName || '').replace(/^نظام\s+/, '').trim();
+  return raw && raw !== BRAND ? raw : TAGLINE;
+}
+function applyBranding() {
+  applyTheme();
+  document.title = BRAND + ' — ' + subtitleName();
+  const bn = $('#brand-name'); if (bn) bn.textContent = BRAND;
+  const bs = $('#brand-sub'); if (bs) bs.textContent = subtitleName();
+}
+
+async function refreshPerms() {
+  if (!S.user) return;
+  await DB.loadIdentity();
+}
+
+async function start() {
+  if (!S.user) { const ok = await DB.restore(); if (!ok) throw new Error('NO_SESSION'); }
+  await DB.loadIdentity();
+  await DB.loadAll();
+  applyBranding();
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  $('#user-name').textContent = S.profile?.full_name || S.user?.email || '';
+  $('#user-av').textContent = (S.profile?.full_name || 'م').slice(0, 1);
+  $('#user-role').textContent = S.profile?.is_owner ? 'مدير النظام' : (nameOf('roles', S.profile?.role_id) || 'مستخدم');
+  $('#side-user').textContent = S.profile?.full_name || '';
+  $('#side-role').textContent = S.profile?.is_owner ? 'مدير النظام' : (nameOf('roles', S.profile?.role_id) || '');
+  const hash = location.hash.replace('#', '');
+  go(ROUTES[hash] ? hash : 'dashboard');
+}
+
+function showLogin(msg) {
+  $('#app').classList.add('hidden');
+  $('#login').classList.remove('hidden');
+  if (msg) { const e = $('#login-err'); e.textContent = msg; e.classList.remove('hidden'); }
+}
+
+function wireLogin() {
+  $('#login-form').onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#login-btn'), err = $('#login-err');
+    err.classList.add('hidden'); btn.disabled = true; btn.textContent = 'جارٍ الدخول…';
+    try {
+      await DB.signIn($('#login-email').value.trim(), $('#login-pass').value);
+      await start();
+    } catch (ex) {
+      err.textContent = ex.message === 'NO_SESSION' ? 'انتهت الجلسة — سجّل الدخول' : ex.message;
+      err.classList.remove('hidden');
+    } finally { btn.disabled = false; btn.textContent = 'دخول'; }
+  };
+
+  $('#logout-btn').onclick = async () => { await DB.signOut(); showLogin(); };
+  $('#menu-btn').onclick = () => $('#sidebar').classList.toggle('open');
+  $('#print-btn').innerHTML = icon('printer', 18);
+  $('#print-btn').onclick = () => window.print();
+  $('#user-chip').onclick = () => openAccountMenu();
+}
+
+function openAccountMenu() {
+  modal({
+    title: 'الحساب',
+    body: `<dl class="kv"><dt>الاسم</dt><dd>${esc(S.profile?.full_name || '—')}</dd>
+      <dt>البريد</dt><dd>${esc(S.user?.email || '—')}</dd>
+      <dt>الدور</dt><dd>${esc(S.profile?.is_owner ? 'مدير النظام' : nameOf('roles', S.profile?.role_id))}</dd>
+      </dl>
+      <p class="hint">الاسم وكلمة المرور يُعدّلان من مدير النظام عن طريق «إدارة المستخدمين».</p>`,
+    footer: `<button class="btn ghost" id="am-logout">خروج</button>
+      <button class="btn gold" id="am-close">إغلاق</button>`,
+    onMount(root) {
+      $('#am-close', root).onclick = closeModal;
+      /* كلمة المرور والاسم يُغيّران من مدير النظام فقط — لا يوجد تغيير ذاتي */
+      $('#am-logout', root).onclick = async () => { closeModal(); await DB.signOut(); showLogin(); };
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  DB.init();
+  wireLogin();
+  if (S.mode === 'cloud' && DB.sb) {
+    DB.sb.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        modal({
+          title: 'كلمة مرور جديدة',
+          body: '<div class="field"><label>كلمة المرور الجديدة</label><input class="input" id="pr-pass" type="password" dir="ltr"></div>',
+          footer: '<button class="btn gold" id="pr-go">حفظ</button>',
+          onMount(r) { $('#pr-go', r).onclick = async () => {
+            try { await DB.changePassword($('#pr-pass', r).value); closeModal(); toast('تم التغيير — سجّل الدخول'); }
+            catch (e) { toast(e.message, 'err'); } }; }
+        });
+      }
+    });
+  }
+  try {
+    const restored = S.mode === 'cloud' ? await DB.restore() : false;
+    if (restored) await start();
+    else showLogin();
+  } catch (e) {
+    showLogin(e.message === 'NO_SESSION' ? '' : e.message);
+  }
+});
+
+</script>
+<script>
+/* تسجيل service worker: يخلي التطبيق يفتح أوفلاين وكروم يعرض "تثبيت" */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
